@@ -1449,6 +1449,25 @@
         </a>
 
         <!-- Experiments Constellation -->
+        <a href="https://billtribble.github.io/psychedelic-explorer/" target="_blank" rel="noopener" data-url="https://billtribble.github.io/psychedelic-explorer/" class="project-node" data-id="psychedelic-explorer" data-territory="experiments">
+          <div class="node-thumb">
+            <video class="node-media" autoplay loop muted playsinline preload="auto" poster="thumbs/psychedelic-explorer.webp?v=21" width="720" height="720" aria-label="Psychedelic Explorer preview">
+              <source src="thumbs/psychedelic-explorer.webm?v=21" type="video/webm">
+              <source src="thumbs/psychedelic-explorer.mp4?v=21" type="video/mp4">
+              <img class="node-media" src="thumbs/psychedelic-explorer.gif?v=21" width="720" height="720" alt="Psychedelic Explorer preview">
+            </video>
+          </div>
+          <span class="node-rest-caption">
+            <span class="node-rest-title">Psychedelic Explorer</span>
+            <span class="node-rest-sub">Ancient entheogens on a world map</span>
+          </span>
+          <div class="node-hover-panel">
+            <span class="node-zoom-title">Psychedelic Explorer</span>
+            <span class="node-subtext">World map and timeline of 56 ancient psychedelic and entheogen sites, with sources and disputed claims flagged.</span>
+            <span class="node-open-pill" data-open-url="https://billtribble.github.io/psychedelic-explorer/"><span>Open project</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg></span>
+          </div>
+        </a>
+
         <a href="https://billtribble.github.io/LifeSim/" target="_blank" rel="noopener" data-url="https://billtribble.github.io/LifeSim/" class="project-node" data-id="lifesim" data-territory="experiments">
           <div class="node-thumb">
             <video class="node-media" autoplay loop muted playsinline preload="auto" poster="thumbs/lifesim.webp?v=17" width="720" height="720" aria-label="LifeSim preview">
@@ -1654,6 +1673,25 @@
         </div>
       </article>
 
+      <article id="project-psychedelic-explorer" class="project-showcase">
+        <div class="showcase-media-wrap">
+          <video class="showcase-video" loop muted playsinline preload="metadata" poster="demos/psychedelic-explorer.webp?v=21" width="1152" height="720" aria-label="Psychedelic Explorer in action">
+            <source src="demos/psychedelic-explorer.webm?v=21" type="video/webm">
+            <source src="demos/psychedelic-explorer.mp4?v=21" type="video/mp4">
+          </video>
+        </div>
+        <div class="showcase-meta">
+          <div class="showcase-copy">
+            <h2 class="showcase-title">Psychedelic Explorer</h2>
+            <p class="showcase-desc">World map and timeline of 56 ancient psychedelic and entheogen sites, with sources and disputed claims flagged.</p>
+          </div>
+          <a href="https://billtribble.github.io/psychedelic-explorer/" target="_blank" rel="noopener" class="showcase-btn">
+            <span>Open project</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+          </a>
+        </div>
+      </article>
+
       <article id="project-enso-soundscapes" class="project-showcase">
         <div class="showcase-media-wrap">
           <video class="showcase-video" loop muted playsinline preload="metadata" poster="demos/enso-soundscapes.webp?v=20" width="1152" height="720" aria-label="Enso Soundscapes in action">
@@ -1799,7 +1837,7 @@
           colorVar: "var(--md-sys-color-cluster-exp)",
           gradId: "halo-experiments",
           desktop: { hx: 0.818, hy: 0.00, cx: 0.818, cy: 0.62, rx: 0.195, ry: 0.44 },
-          mobile: { hx: 0.50, hy: 344, cx: 0.50, cy: 462, rx: 168, ry: 118 }
+          mobile: { hx: 0.50, hy: 344, cx: 0.50, cy: 478, rx: 168, ry: 134 }
         },
         tools: {
           colorVar: "var(--md-sys-color-cluster-tools)",
@@ -1815,23 +1853,28 @@
         "enso-soundscapes":    { nx: 0.305, ny: 0.85,  mx: 0.82, my: 138 },
         "sangha-looper":       { nx: 0.445, ny: 0.49,  mx: 0.26, my: 268 },
         "film-lab":            { nx: 0.575, ny: 0.94,  mx: 0.74, my: 268 },
-        "lifesim":             { nx: 0.818, ny: 0.24,  mx: 0.50, my: 392 },
-        "crystal-transformer": { nx: 0.675, ny: 0.56,  mx: 0.16, my: 452 },
-        "prismata-ui":         { nx: 0.960, ny: 0.56,  mx: 0.84, my: 452 },
-        "hybridizer":          { nx: 0.735, ny: 0.96,  mx: 0.28, my: 534 },
-        "ai-impact":           { nx: 0.905, ny: 0.96,  mx: 0.72, my: 534 }
+        "psychedelic-explorer": { nx: 0.725, ny: 0.24, mx: 0.27, my: 392 },
+        "lifesim":             { nx: 0.915, ny: 0.24,  mx: 0.73, my: 392 },
+        "crystal-transformer": { nx: 0.675, ny: 0.56,  mx: 0.16, my: 480 },
+        "prismata-ui":         { nx: 0.960, ny: 0.56,  mx: 0.84, my: 480 },
+        "hybridizer":          { nx: 0.735, ny: 0.96,  mx: 0.28, my: 566 },
+        "ai-impact":           { nx: 0.905, ny: 0.96,  mx: 0.72, my: 566 }
       };
 
       var DESKTOP_BRIDGES = [
         { a: "sangha-looper", b: "film-lab", kind: "bridge", territory: "tools" },
         { a: "film-lab", b: "crystal-transformer", kind: "bridge", territory: "experiments" },
-        { a: "film-lab", b: "hybridizer", kind: "bridge", territory: "tools" }
+        { a: "film-lab", b: "hybridizer", kind: "bridge", territory: "tools" },
+        // Psychedelic Explorer <-> the other maps
+        { a: "psychedelic-explorer", b: "music-map", kind: "bridge", territory: "experiments" },
+        { a: "psychedelic-explorer", b: "groove-explorer", kind: "bridge", territory: "experiments" }
       ];
 
       var MOBILE_BRIDGES = [
         { a: "sangha-looper", b: "film-lab", kind: "bridge", territory: "tools" },
-        { a: "sangha-looper", b: "lifesim", kind: "bridge", territory: "experiments" },
-        { a: "film-lab", b: "lifesim", kind: "bridge", territory: "tools" }
+        { a: "sangha-looper", b: "psychedelic-explorer", kind: "bridge", territory: "experiments" },
+        { a: "film-lab", b: "lifesim", kind: "bridge", territory: "tools" },
+        { a: "psychedelic-explorer", b: "music-map", kind: "bridge", territory: "experiments" }
       ];
 
       var INTRA_EDGES = [
@@ -1842,8 +1885,9 @@
         // Closely coupled Music <-> Music creation kinship chords
         { a: "music-map", b: "sangha-looper", kind: "intra", territory: "music-creation" },
         { a: "enso-soundscapes", b: "sangha-looper", kind: "intra", territory: "music-creation" },
-        // Experiments 5-node pentagon intra-constellation
-        { a: "lifesim", b: "crystal-transformer", kind: "intra", territory: "experiments" },
+        // Experiments 6-node hexagon intra-constellation (Psychedelic Explorer top-left, LifeSim top-right)
+        { a: "psychedelic-explorer", b: "lifesim", kind: "intra", territory: "experiments" },
+        { a: "psychedelic-explorer", b: "crystal-transformer", kind: "intra", territory: "experiments" },
         { a: "lifesim", b: "prismata-ui", kind: "intra", territory: "experiments" },
         { a: "crystal-transformer", b: "prismata-ui", kind: "intra", territory: "experiments" },
         { a: "crystal-transformer", b: "hybridizer", kind: "intra", territory: "experiments" },
@@ -1851,7 +1895,7 @@
         { a: "hybridizer", b: "ai-impact", kind: "intra", territory: "experiments" }
       ];
 
-      var MOBILE_STAGE_H = 616;
+      var MOBILE_STAGE_H = 648;
       var MIN_ZOOM = 0.55;
       var MAX_ZOOM = 3.2;
       var DRAG_THRESHOLD_PX = 5;
