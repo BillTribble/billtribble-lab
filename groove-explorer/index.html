@@ -53,7 +53,7 @@
   </script>
   <script>
     // Error overlay: paint failures on screen instead of a blank page.
-    window.APP_BUILD = '2026-12-11-click-tracking';
+    window.APP_BUILD = '2026-12-15-shufflesnap';
     (function () {
       // Repeated errors (e.g. one thrown every scheduler tick) collapse into one line with a count.
       var lines = [], counts = {};
@@ -179,6 +179,10 @@
       <div class="settings-group">
         <span class="amount-label">Top line</span>
         <div class="m3-pill-tabs gm3-connected-dsp" id="top-voice" role="group" aria-label="Top line sound"></div>
+      </div>
+      <div class="settings-group" title="Snap Pattern map dots onto a non-overlapping ShuffleSnap grid (World map stays at true lat/lon)">
+        <span class="amount-label">Grid snap</span>
+        <div class="m3-pill-tabs gm3-connected-dsp" id="grid-snap" role="group" aria-label="Pattern map grid snap"></div>
       </div>
       <div class="settings-actions">
         <button class="icon-btn" id="theme-toggle" title="Switch theme" aria-label="Switch theme"><span class="material-symbols-outlined" id="theme-icon" aria-hidden="true">dark_mode</span></button>
@@ -358,8 +362,9 @@
   <script src="js/exporters.js?v=2026-12-11-click-tracking"></script>
   <script src="js/world-land.js?v=2026-12-11-click-tracking"></script>
   <script src="js/origins.js?v=2026-12-11-click-tracking"></script>
-  <script src="js/nodemap.js?v=2026-12-11-click-tracking"></script>
+  <script src="js/shufflesnap.js?v=2026-12-15-shufflesnap"></script>
+  <script src="js/nodemap.js?v=2026-12-15-shufflesnap"></script>
   <script src="js/dial.js?v=2026-12-11-click-tracking"></script>
-  <script src="js/app.js?v=2026-12-11-click-tracking"></script>
+  <script src="js/app.js?v=2026-12-15-shufflesnap"></script>
 </body>
 </html>

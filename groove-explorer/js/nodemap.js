@@ -29,6 +29,8 @@ RX.nodeMap = (function () {
   const wide = window.matchMedia('(min-width: 841px)');
   let rings = []; // rings drawn by the last placeOnScreen(): { cx, cy, r } on screen
   let nodes = [], links = [], view = { x: 0, y: 0, k: 1 }, fitK = 1, fitted = false, w = 0, h = 0, layout = 'pattern', anim = 0;
+  let gridMode = 'clustered', lastGridMeta = null; // 'off' | 'clustered' | 'compact' (default 'clustered')
+  const normGridMode = (m) => (m === 'off' || m === 'clustered' || m === 'compact' ? m : 'clustered');
 
   const svgEl = (tag, attrs) => { const e = document.createElementNS(SVG_NS, tag); Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -300,8 +302,9 @@ RX.nodeMap = (function () {
       g.appendChild(hit); g.appendChild(dot); g.appendChild(label);
       g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hooks.onTap(id); } });
       gNodes.appendChild(g);
-      const at = { pattern: [pos[id][0] * 1000, pos[id][1] * 1000], world: origin[id] ? project(origin[id]) : [LAND.width / 2, LAND.height / 2] };
-      return { id, g, label, hit, at, wx: 0, wy: 0, sx: 0, sy: 0, reach: HIT_R, lw: 48 };
+      const patternRaw = [pos[id][0] * 1000, pos[id][1] * 1000];
+      const at = { pattern: [patternRaw[0], patternRaw[1]], world: origin[id] ? project(origin[id]) : [LAND.width / 2, LAND.height / 2] };
+      return { id, g, label, hit, at, patternRaw, wx: 0, wy: 0, sx: 0, sy: 0, reach: HIT_R, lw: 48 };
     });
     const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
     clusterMeta.forEach((f) => {
@@ -325,6 +328,8 @@ RX.nodeMap = (function () {
       links.push({ a: n, b: byId[to], line });
     }));
     weakLinks(byId, seen);
+    gridMode = normGridMode(hooks.gridMode && hooks.gridMode());
+    applyPatternGrid();
     setLayout(hooks.layout ? hooks.layout() : 'pattern', false);
     bindGestures();
     // Work is deferred a frame so a resize that changes another observed element does not loop within one frame.
@@ -367,11 +372,74 @@ RX.nodeMap = (function () {
     }
   }
 
+  function applyPatternGrid() {
+    if (!nodes.length) return;
+    if (gridMode === 'off' || !window.SHUFFLESNAP) {
+      nodes.forEach((n) => { n.at.pattern = [n.patternRaw[0], n.patternRaw[1]]; });
+      lastGridMeta = null;
+      return;
+    }
+    const items = nodes.map((n) => ({ id: n.id, x: n.patternRaw[0], y: n.patternRaw[1] }));
+    const snapped = window.SHUFFLESNAP.layout(items, { mode: gridMode });
+    lastGridMeta = {
+      mode: gridMode,
+      cols: snapped.cols,
+      rows: snapped.rows,
+      step: snapped.step,
+      rounds: snapped.rounds,
+      cost: snapped.cost,
+      cached: snapped.cached,
+      count: nodes.length,
+    };
+    nodes.forEach((n) => {
+      const sc = snapped.coords.get(n.id);
+      n.at.pattern = sc ? [sc[0], sc[1]] : [n.patternRaw[0], n.patternRaw[1]];
+    });
+  }
+
+  function setGridMode(mode, animate = true) {
+    const next = normGridMode(mode);
+    if (next === gridMode) return gridMode;
+    gridMode = next;
+    if (!svg || !nodes.length) return gridMode;
+    applyPatternGrid();
+    if (layout !== 'pattern') return gridMode;
+    famCacheKey = '';
+    cancelAnimationFrame(anim);
+    const to = nodes.map((n) => ({ wx: n.at.pattern[0], wy: n.at.pattern[1] }));
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!w || !animate || reducedMotion) {
+      nodes.forEach((n, i) => Object.assign(n, to[i]));
+      render();
+      return gridMode;
+    }
+    const from = nodes.map((n) => ({ wx: n.wx, wy: n.wy })), t0 = performance.now();
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const frame = (now) => {
+      const t = Math.min(1, (now - t0) / MORPH_MS), e = ease(t), mix = (a, b) => a + (b - a) * e;
+      nodes.forEach((n, i) => { n.wx = mix(from[i].wx, to[i].wx); n.wy = mix(from[i].wy, to[i].wy); });
+      render();
+      if (t < 1) anim = requestAnimationFrame(frame);
+    };
+    anim = requestAnimationFrame(frame);
+    return gridMode;
+  }
+
   // Dots that sit on (nearly) the same screen point at the current zoom (one city, identical patterns, or two towns a
   // degree apart on a zoomed-out map) are fanned into one ring around their centre: a pair side by side, three as a
   // triangle, more as a ring wide enough that no dots touch. A ring takes only dots within reach of its first member
   // (no chaining), so separate places keep their real positions; rings split back apart as you zoom in.
   function placeOnScreen() {
+    if (layout === 'pattern' && gridMode !== 'off') {
+      // ShuffleSnap assigns every rhythm to its own distinct grid cell (zero collisions).
+      rings = [];
+      nodes.forEach((n) => {
+        n.sx = view.x + n.wx * view.k;
+        n.sy = view.y + n.wy * view.k;
+        n.dir = null;
+      });
+      return;
+    }
     const T = 8, P = nodes.map((n) => [view.x + n.wx * view.k, view.y + n.wy * view.k]), taken = new Set(), groups = [];
     P.forEach((p, i) => {
       if (taken.has(i)) return;
@@ -787,7 +855,7 @@ RX.nodeMap = (function () {
     if (layout === 'pattern' && gFamilies && w > 0) {
       const morphing = nodes.some((n) => Math.abs(n.wx - n.at.pattern[0]) > 0.05 || Math.abs(n.wy - n.at.pattern[1]) > 0.05);
       const onKey = zoomed ? 'all' : nodes.filter((n) => n._on).map((n) => n.id).join(',');
-      const key = morphing ? '' : `${zoomed ? 1 : 0}|${view.k.toFixed(4)}|${fitK.toFixed(4)}|${w}x${h}|${wide.matches ? 1 : 0}|${fontsGen}|${onKey}`;
+      const key = morphing ? '' : `${zoomed ? 1 : 0}|${view.k.toFixed(4)}|${fitK.toFixed(4)}|${w}x${h}|${wide.matches ? 1 : 0}|${fontsGen}|${gridMode}|${onKey}`;
       if (!key || key !== famCacheKey) { placeFamilies(zoomed); famCacheKey = key; }
       const dy = (zoomed ? (wide.matches ? 20 : 17) : (wide.matches ? 18 : 14)) * 0.35;
       clusterMeta.forEach((f) => {
@@ -1060,5 +1128,11 @@ RX.nodeMap = (function () {
     },
     /** Search filter: a Set of matching ids (others dim) or null to clear. */
     setFilter(ids) { filter = ids; if (svg) paint(); },
+    setGridMode,
+    getGridMode: () => gridMode,
+    getGridMeta: () => (lastGridMeta ? { ...lastGridMeta } : null),
+    getLayout: () => layout,
+    setLayout,
+    getNodeScreenPositions: () => nodes.map((n) => ({ id: n.id, sx: n.sx, sy: n.sy, wx: n.wx, wy: n.wy })),
   };
 })();
