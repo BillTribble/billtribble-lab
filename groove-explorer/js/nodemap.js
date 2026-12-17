@@ -29,8 +29,8 @@ RX.nodeMap = (function () {
   const wide = window.matchMedia('(min-width: 841px)');
   let rings = []; // rings drawn by the last placeOnScreen(): { cx, cy, r } on screen
   let nodes = [], links = [], view = { x: 0, y: 0, k: 1 }, fitK = 1, fitted = false, w = 0, h = 0, layout = 'pattern', anim = 0;
-  let gridMode = 'clustered', lastGridMeta = null; // 'off' | 'clustered' | 'compact' (default 'clustered')
-  const normGridMode = (m) => (m === 'off' || m === 'clustered' || m === 'compact' ? m : 'clustered');
+  let gridMode = 'off', lastGridMeta = null; // 'off' | 'clustered' | 'compact' (default 'off')
+  const normGridMode = (m) => (m === 'off' || m === 'clustered' || m === 'compact' ? m : 'off');
 
   const svgEl = (tag, attrs) => { const e = document.createElementNS(SVG_NS, tag); Object.entries(attrs || {}).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
