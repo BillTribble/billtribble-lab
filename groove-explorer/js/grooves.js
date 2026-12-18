@@ -82,13 +82,21 @@ window.RX = window.RX || {};
   /** Steps until a row's parts realign: lcm of the row length and every pattern length. */
   RX.loopSteps = (steps, patterns) => patterns.reduce((n, p) => (p && p.length ? lcm(n, p.length) : n), steps);
   const MAX_BEATS = 64;
-  RX.renderLane = function (pattern, steps, groove, timing, accent, loopSteps) {
-    const stepBeats = 4 / steps;
-    let length = Math.min(16, Math.max(4, Math.ceil((groove ? groove.len : 4) / 4) * 4));
-    const cycle = lcm(Math.round(length / stepBeats), loopSteps || lcm(steps, pattern.length || steps));
-    length = Math.min(MAX_BEATS, cycle * stepBeats);
+  RX.renderLane = function (pattern, steps, groove, timing, accent, loopSteps, stepBeatsOpt) {
+    const stepBeats = stepBeatsOpt || (4 / steps);
+    const barBeats = steps * stepBeats;
+    let length;
+    if (Math.abs(barBeats - 4) < 1e-6) {
+      length = Math.min(16, Math.max(4, Math.ceil((groove ? groove.len : 4) / 4) * 4));
+      const cycle = lcm(Math.round(length / stepBeats), loopSteps || lcm(steps, pattern.length || steps));
+      length = Math.min(MAX_BEATS, cycle * stepBeats);
+    } else {
+      const cycle = loopSteps || lcm(steps, pattern.length || steps);
+      length = Math.min(MAX_BEATS, cycle * stepBeats);
+    }
+    const totalSteps = Math.round(length / stepBeats);
     const events = [];
-    for (let i = 0; i < length / stepBeats; i++) {
+    for (let i = 0; i < totalSteps; i++) {
       const lv = LEVEL[pattern[i % pattern.length]];
       if (!lv) continue;
       const pos = i * stepBeats;

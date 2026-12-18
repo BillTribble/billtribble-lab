@@ -27,9 +27,10 @@ window.RX = window.RX || {};
   /** events: [{ t (beats), vel, note }] over `length` beats. */
   function midiBytes(name, bpm, length, events) {
     const evs = [];
+    const endTick = Math.round(length * PPQ);
     events.forEach((e) => {
       const on = Math.round(e.t * PPQ);
-      const off = Math.min(Math.round((e.t + NOTE_LEN) * PPQ), length * PPQ);
+      const off = Math.min(Math.round((e.t + NOTE_LEN) * PPQ), endTick);
       evs.push([on, 1, [0x90, e.note, e.vel]], [off, 0, [0x80, e.note, 0]]);
     });
     evs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
@@ -40,7 +41,7 @@ window.RX = window.RX || {};
       0, 0xff, 0x58, 0x04, 4, 2, 24, 8];
     let last = 0;
     evs.forEach(([tick, , msg]) => { data.push(...vlq(tick - last), ...msg); last = tick; });
-    data.push(...vlq(length * PPQ - last), 0xff, 0x2f, 0x00);
+    data.push(...vlq(Math.max(0, endTick - last)), 0xff, 0x2f, 0x00);
     const len = data.length;
     return new Uint8Array([
       0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, PPQ >> 8, PPQ & 255,

@@ -86,8 +86,8 @@ window.RX = window.RX || {};
   function resolvePart(part, pattern, row) {
     // A part with its own grid (the 4/4 kick) runs on its own clock: it is rendered over its own loop only.
     const lane = part.grid
-      ? RX.renderLane(pattern, part.grid, row.groove, row.timing, row.accent, pattern.length)
-      : RX.renderLane(pattern, row.steps, row.groove, row.timing, row.accent, row.loop);
+      ? RX.renderLane(pattern, part.grid, row.groove, row.timing, row.accent, pattern.length, 4 / part.grid)
+      : RX.renderLane(pattern, row.steps, row.groove, row.timing, row.accent, row.loop, row.stepBeats);
     return { length: lane.length, events: lane.events.map((e) => {
       const shift = part.notes ? semis(RX.pitchRatio(part, e.step)) : 0;
       const snd = RX.audio.resolveSound(part.voice, e.vel / 127, part.synth, part.inst);

@@ -22,7 +22,7 @@ RX.FAMILIES = [
   ['gnawa', 'Gnawa / Maloya (6/8 trance)', ['gnawa', 'gnawa-full', 'maloya']],
   ['maqsum', 'Maqsum / Egyptian & Levantine', ['maqsum', 'baladi', 'saidi', 'masmoudi-kabir', 'wahda', 'ayyub', 'nawari-dabke', 'chiftetelli']],
   ['arab-classical', 'Arab & Turkish classical cycles', ['samai-thaqil', 'samai-darij', 'jurjina', 'dawr-hindi']],
-  ['balkan', 'Balkan & Anatolian odd meters', ['paidushko', 'rachenitsa', 'lesno', 'kalamatianos', 'laz', 'daychovo', 'karsilama', 'kopanitsa', 'gankino', 'sedi-donka']],
+  ['balkan', 'Balkan & Anatolian odd meters', ['pravo-horo', 'paidushko', 'rachenitsa', 'lesno', 'kalamatianos', 'laz', 'daychovo', 'grancharsko', 'karsilama', 'kopanitsa', 'gankino', 'krivo-sadovsko', 'sedi-donka']],
   ['tala', 'Indian talas', ['rupak-tala', 'misra-chapu', 'khanda-chapu', 'ektal', 'jhaptal', 'teental', 'keharwa', 'dadra', 'deepchandi', 'adi-tala', 'bhangra']],
   ['china', 'China', ['lion-drum', 'ansai-yaogu']],
   ['russia', 'Russia', ['barynya']],

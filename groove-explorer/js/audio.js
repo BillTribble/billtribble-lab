@@ -67,6 +67,21 @@ window.RX = window.RX || {};
     // Dunun (West African bass drums: kenkeni, sangban, dununba)
     dunun(t, v, r = 1) { tone(topBus, t, 110 * r, 65 * r, 0.08, 0.25, 0.85 * v); noise(topBus, t, 0.02, 0.1 * v, 800 * r); },
 
+    // Tapan / Tupan (two-headed Balkan barrel drum): curved beater (kiyak) deep boom on accents (v > 0.9),
+    // thin wooden switch (palka) dry high snap on hits (v > 0.55) and tight ghost tap on soft hits.
+    tupan(t, v, r = 1) {
+      if (v > 0.9) {
+        tone(topBus, t, 128 * r, 50 * r, 0.08, 0.34, 0.95 * v);
+        noise(topBus, t, 0.018, 0.16 * v, 900 * r);
+      } else if (v > 0.55) {
+        tone(topBus, t, 390 * r, 235 * r, 0.02, 0.08, 0.45 * v, 'triangle');
+        noise(topBus, t, 0.055, 0.46 * v, 2600 * r);
+      } else {
+        tone(topBus, t, 460 * r, 290 * r, 0.015, 0.045, 0.28 * v, 'triangle');
+        noise(topBus, t, 0.032, 0.32 * v, 3200 * r);
+      }
+    },
+
     // Guembri / Sintir (Gnawa 3-string bass lute)
     guembri(t, v, r = 1) { tone(topBus, t, 80 * r, 40 * r, 0.06, 0.35, 0.7 * v); tone(topBus, t, 160 * r, 80 * r, 0.04, 0.15, 0.2 * v, 'triangle'); },
 
@@ -201,14 +216,14 @@ window.RX = window.RX || {};
 
   // ── Scheduler ──
   const LOOKAHEAD = 0.14;
-  let timer = null, row = null, stepIndex = 0, nextTime = 0;
-  let getState = null, onStep = null, onSwitch = null;
+  let timer = null, row = null, stepIndex = 0, nextTime = 0, barsPlayed = 0;
+  let getState = null, onStep = null, onSwitch = null, onBar = null;
   let pendingSwitch = null; // { rowId, stateFn, stepFn, atStepIndex }
 
   function tick() {
-    const st = getState(row);
+    let st = getState(row);
     if (!st) { stop(); return; }
-    const stepBeats = 4 / st.steps;
+    let stepBeats = st.stepBeats || (4 / st.steps);
     while (nextTime < ctx.currentTime + LOOKAHEAD) {
       const spb = 60 / st.bpm;
       const i = stepIndex % st.steps;
@@ -216,9 +231,9 @@ window.RX = window.RX || {};
       for (const lane of st.lanes) {
         // Each lane runs on its own clock. It loops on its own length (a 3-step gallop cycles against a
         // 16-step kick) and may have its own grid (`lane.grid` steps per 4-beat bar, default the row's):
-        // the 4/4 kick is 16 on a fixed pulse whatever the row's step count. Lane steps are placed by
+        // the 4/4 kick runs on a fixed 1-beat pulse whatever the row's meter. Lane steps are placed by
         // beat position, so every lane step that starts inside this row step is played, exactly once.
-        const lb = 4 / (lane.grid || st.steps), len = lane.pattern.length;
+        const lb = lane.stepBeats || (lane.grid ? 4 / lane.grid : stepBeats), len = lane.pattern.length;
         const first = Math.ceil(pos / lb - 1e-6), end = Math.ceil((pos + stepBeats) / lb - 1e-6);
         for (let k = first; k < end; k++) {
           const li = k % len;
@@ -237,44 +252,52 @@ window.RX = window.RX || {};
       nextTime += stepBeats * spb;
       stepIndex++;
 
-      // Check for pending pattern switch at bar boundary
-      if (pendingSwitch && stepIndex % st.steps === 0) {
-        const sw = pendingSwitch;
-        pendingSwitch = null;
-        row = sw.rowId;
-        getState = sw.stateFn;
-        onStep = sw.stepFn;
-        if (onSwitch) onSwitch(row);
-        // stepIndex continues from where it was (now at bar boundary)
-        // nextTime is already correct for the next step
+      // Bar boundary: handle pending pattern switch cleanly on step 0, and notify onBar (e.g. accelerando).
+      if (stepIndex % st.steps === 0) {
+        barsPlayed++;
+        if (pendingSwitch) {
+          const sw = pendingSwitch;
+          pendingSwitch = null;
+          row = sw.rowId;
+          getState = sw.stateFn;
+          onStep = sw.stepFn;
+          stepIndex = 0;
+          if (onSwitch) onSwitch(row);
+        } else if (onBar) {
+          onBar(row, barsPlayed);
+        }
+        st = getState(row);
+        if (!st) { stop(); return; }
+        stepBeats = st.stepBeats || (4 / st.steps);
       }
     }
   }
 
-  function play(rowId, stateFn, stepFn, switchFn) {
+  function play(rowId, stateFn, stepFn, switchFn, barFn) {
     ensure();
     stop();
-    row = rowId; getState = stateFn; onStep = stepFn; onSwitch = switchFn;
-    stepIndex = 0; nextTime = ctx.currentTime + 0.06;
+    row = rowId; getState = stateFn; onStep = stepFn; onSwitch = switchFn; onBar = barFn || null;
+    stepIndex = 0; barsPlayed = 0; nextTime = ctx.currentTime + 0.06;
     timer = setInterval(tick, 25);
     tick();
   }
 
-  function scheduleSwitch(rowId, stateFn, stepFn, switchFn) {
-    if (!row) { play(rowId, stateFn, stepFn, switchFn); return; }
+  function scheduleSwitch(rowId, stateFn, stepFn, switchFn, barFn) {
+    if (!row) { play(rowId, stateFn, stepFn, switchFn, barFn); return; }
     if (row === rowId) return;
     const st = getState(row);
-    if (!st) { play(rowId, stateFn, stepFn, switchFn); return; }
+    if (!st) { play(rowId, stateFn, stepFn, switchFn, barFn); return; }
     // Schedule at next bar boundary
     const stepsPerBar = st.steps;
     const stepsUntilBoundary = stepsPerBar - (stepIndex % stepsPerBar);
     pendingSwitch = { rowId, stateFn, stepFn, atStepIndex: stepIndex + stepsUntilBoundary };
     onSwitch = switchFn;
+    if (barFn !== undefined) onBar = barFn;
   }
 
   function stop() {
     if (timer) clearInterval(timer);
-    timer = null; row = null; pendingSwitch = null; onSwitch = null;
+    timer = null; row = null; pendingSwitch = null; onSwitch = null; onBar = null; barsPlayed = 0;
   }
 
   // Expose scheduler state for UI feedback
@@ -282,7 +305,7 @@ window.RX = window.RX || {};
     if (!row) return null;
     const st = getState(row);
     if (!st) return null;
-    return { row, stepIndex, stepsPerBar: st.steps, bpm: st.bpm, pendingSwitch };
+    return { row, stepIndex, stepsPerBar: st.steps, stepBeats: st.stepBeats || (4 / st.steps), bpm: st.bpm, pendingSwitch };
   }
 
   RX.audio = { play, stop, playing: () => row, scheduleSwitch, getSchedulerState, resolveSound, renderVoice,

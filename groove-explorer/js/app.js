@@ -26,7 +26,7 @@
   // viewMode: 'family' (default) or 'region'
   // view: 'list' (rows) or 'map' (node map, js/nodemap.js).
   // mapLayout: 'pattern' (by similarity) or 'world' (centres of origin) inside the map view.
-  const state = { view: 'map', mapLayout: 'world', gridSnap: 'off', gridOffDefault: true, bpm: 120, tempoMode: 'native', timing: 1, accent: 0.5, topVoice: 'typical', kit: 'samples', cutoff: 0.76, straight12: true, region: 'All', viewMode: 'family', familyDefault: true, samplesDefault: true, groovesV2: true, coreTop: true, patternsV2: true, kizombaV3: true, pulseParts: 'off', worldDefault: true, rows: {} };
+  const state = { view: 'map', mapLayout: 'world', gridSnap: 'off', gridOffDefault: true, bpm: 120, tempoMode: 'native', accelerando: false, timing: 1, accent: 0.5, topVoice: 'typical', kit: 'samples', cutoff: 0.76, straight12: true, region: 'All', viewMode: 'family', familyDefault: true, samplesDefault: true, groovesV2: true, coreTop: true, patternsV2: true, kizombaV3: true, balkanTapanV1: true, pulseParts: 'off', worldDefault: true, rows: {} };
   const dom = {}; // rowId -> element refs
   const byId = Object.fromEntries(RX.RHYTHMS.map((r) => [r.id, r]));
 
@@ -46,7 +46,8 @@
   function load() {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(STORE)); } catch (e) {}
-    if (saved) ['view', 'mapLayout', 'gridSnap', 'bpm', 'tempoMode', 'timing', 'accent', 'topVoice', 'cutoff', 'viewMode', 'kit', 'pulseParts'].forEach((k) => { if (saved[k] != null) state[k] = saved[k]; });
+    if (saved) ['view', 'mapLayout', 'gridSnap', 'bpm', 'tempoMode', 'accelerando', 'timing', 'accent', 'topVoice', 'cutoff', 'viewMode', 'kit', 'pulseParts'].forEach((k) => { if (saved[k] != null) state[k] = saved[k]; });
+    state.accelerando = !!state.accelerando;
     if (state.gridSnap !== 'off' && state.gridSnap !== 'clustered' && state.gridSnap !== 'compact') state.gridSnap = 'off';
     // Off (non-clustered) became the default grid mode; saves from before that switch once.
     if (saved && !saved.gridOffDefault) state.gridSnap = 'off';
@@ -75,6 +76,10 @@
       // rewrites a save that still holds the earlier transcribed kick, so an edited row is never clobbered.
       if (saved && !saved.kizombaV4 && r.id === 'kizomba' && state.rows[r.id].kick === 'x.x.x...x.x.x...') {
         state.rows[r.id].kick = r.kick; state.rows[r.id].top = simpleTop(r);
+      }
+      // Bulgarian rows upgraded to true two-headed tapan (kiyak + palka) articulation; refresh stale saved rows once.
+      if (saved && !saved.balkanTapanV1 && ['kopanitsa', 'rachenitsa', 'paidushko', 'gankino', 'lesno', 'daychovo', 'sedi-donka'].includes(r.id)) {
+        state.rows[r.id] = defaults(r);
       }
     });
   }
@@ -119,6 +124,8 @@
     return state.topVoice === 'typical' ? r.sound : state.topVoice;
   };
   const bpmOf = (r) => (state.tempoMode === 'native' ? r.bpm : state.bpm);
+  let accelOffset = 0; // live BPM climb while accelerando is active (resets on stop or manual tempo edit)
+  const effectiveBpm = (r) => Math.min(300, bpmOf(r) + (state.accelerando && RX.audio.playing() ? accelOffset : 0));
   const cap = (lane) => (lane === 'kick' ? 'Kick' : lane.charAt(0).toUpperCase() + lane.slice(1));
   // A lane whose two halves match is shown as one half unless the user opens it.
   const foldable = (p) => p.length % 2 === 0 && p.slice(0, p.length / 2) === p.slice(p.length / 2);
@@ -134,7 +141,7 @@
     if (!r) return null;
     const s = state.rows[id];
     const off = '.'.repeat(r.steps);
-    const lanes = [{ id: 'kick', pattern: s.muteKick ? off : patternOf(r, 'kick'), voice: 'kick', grid: s.four ? FOUR_GRID : undefined }];
+    const lanes = [{ id: 'kick', pattern: s.muteKick ? off : patternOf(r, 'kick'), voice: 'kick', grid: s.four ? FOUR_GRID : undefined, stepBeats: s.four ? 1 : undefined }];
 
     // Multi-instrument rows: "Typical" plays the full ensemble; any chosen top
     // sound (global or per-row) collapses the row to a simple kick + top combo.
@@ -161,7 +168,7 @@
     if (machine && machine.rows.includes(r.id)) lanes.forEach((l) => { l.voice = machine.swap[l.voice] || l.voice; });
     // A tom picked in the settings (global or per-row top sound, or a part's sound) is the synth tom, not the samples.
     lanes.forEach((l) => { l.synth = keep.includes(l.voice) || (l.chosen && l.voice === 'tom'); });
-    return { bpm: bpmOf(r), steps: r.steps, groove: RX.GROOVE_BY_ID[s.groove], timing: state.timing, accent: state.accent, lanes };
+    return { bpm: effectiveBpm(r), steps: r.steps, stepBeats: RX.stepBeats(r), groove: RX.GROOVE_BY_ID[s.groove], timing: state.timing, accent: state.accent, lanes };
 
   }
 
@@ -181,7 +188,7 @@
       const four = { id: 'kick4', label: 'kick 4x4', track: 0, voice: 'kick', synth: kick.synth, fullPattern: FOUR, pattern: FOUR, grid: FOUR_GRID };
       parts.push(four, part(kick, 1, 'kick'));
       p.lanes.slice(1).forEach((l) => parts.push(part(l, 2, l.label || l.voice)));
-      return { id: r.id, name: r.name, bpm: r.bpm, steps: r.steps, groove: p.groove, timing: p.timing, accent: p.accent, parts };
+      return { id: r.id, name: r.name, bpm: r.bpm, steps: r.steps, stepBeats: RX.stepBeats(r), groove: p.groove, timing: p.timing, accent: p.accent, parts };
     });
   }
 
@@ -201,15 +208,36 @@
     const d = dom[r.id], s = state.rows[r.id], L = cap(lane);
     if (!d || !d[lane + 'Grid']) return; // multi-instrument rows have top0..topN, no plain top lane
     const pattern = patternOf(r, lane), shown = shownSteps(r, lane), muted = s['mute' + L];
-    d[lane + 'Grid'].className = 'steps steps-' + shown + (lane === 'kick' && s.four ? ' lane-locked' : '');
+    const grid = gridOf(r, lane), bg = RX.beatGroups(r, grid, shown), wrapped = shown > 12;
+    d[lane + 'Grid'].className = 'steps steps-' + shown + (wrapped ? ' steps-wrapped' : '') + (lane === 'kick' && s.four ? ' lane-locked' : '');
+    const colsM = wrapped ? Math.ceil(shown / 2) : shown;
     d[lane + 'Grid'].style.setProperty('--cols', shown);
-    d[lane + 'Grid'].style.setProperty('--cols-m', shown > 12 ? Math.ceil(shown / 2) : shown);
+    d[lane + 'Grid'].style.setProperty('--cols-m', colsM);
+    const ruler = d[lane + 'Ruler'];
+    if (ruler) {
+      if (bg.groups && bg.labels) {
+        ruler.hidden = false;
+        ruler.style.setProperty('--cols', shown);
+        ruler.replaceChildren(...bg.groups.map((span, gi) => {
+          const c = el('span', 'beat-ruler-cell' + (bg.labels[gi] >= 3 ? ' is-slow' : ''), String(bg.labels[gi]));
+          c.style.gridColumn = 'span ' + span;
+          return c;
+        }));
+      } else {
+        ruler.hidden = true;
+        ruler.replaceChildren();
+      }
+    }
     d[lane + 'Steps'].forEach((b, i) => {
       const ch = pattern[i];
+      const isBeat = bg.starts.has(i);
+      const isGroupStart = bg.asymmetric && i > 0 && isBeat;
       b.hidden = i >= shown;
-      b.className = 'step' + (i % (gridOf(r, lane) / 4) === 0 ? ' step-beat' : '') +
+      b.className = 'step' + (isBeat ? ' step-beat' : '') + (isGroupStart ? ' step-group-start' : '') +
+        (wrapped && i === colsM ? ' step-wrap-row2' : '') +
         (ch === 'X' ? ' step-accent' : ch === 'x' ? ' step-hit' : ch === 'o' ? ' step-ghost' : '');
     });
+    d[lane + 'Wrap'].classList.toggle('lane-wrapped', wrapped);
     d[lane + 'Wrap'].classList.toggle('lane-muted', muted);
     d[lane + 'Mute'].setAttribute('aria-pressed', String(!muted));
     d[lane + 'MuteIcon'].textContent = muted ? 'volume_off' : 'volume_up';
@@ -291,6 +319,9 @@
     });
     head.appendChild(dl);
 
+    const ruler = d[lane + 'Ruler'] = el('div', 'beat-ruler');
+    ruler.hidden = true;
+    ruler.setAttribute('aria-hidden', 'true');
     const grid = d[lane + 'Grid'] = el('div', 'steps');
     // A lane has as many steps as its own pattern: a free-looping part can be shorter than the row.
     const laneLen = patternOf(r, lane).length || r.steps;
@@ -299,7 +330,7 @@
       b.addEventListener('click', () => toggleStep(r, lane, i, shownSteps(r, lane) < patternOf(r, lane).length));
       grid.appendChild(b); return b;
     });
-    wrap.appendChild(head); wrap.appendChild(grid);
+    wrap.appendChild(head); wrap.appendChild(ruler); wrap.appendChild(grid);
     return wrap;
   }
 
@@ -318,6 +349,7 @@
     const badges = el('div', 'badge-row');
     badges.appendChild(el('span', 'badge ' + REGION_CLASS[regionIndex % REGION_CLASS.length], r.region));
     if (r.steps === 12) badges.appendChild(el('span', 'badge', '12/8'));
+    if (r.beats && r.beats.length) badges.appendChild(el('span', 'badge', r.beats.length > 6 ? '7+7+11' : r.beats.join('+')));
     meta.appendChild(badges);
 
     // Info view: always shown, under the title.
@@ -379,7 +411,7 @@
         // Extended voice list for multi-instrument patterns
         const EXTENDED_VOICES = [
           ['typical', 'Typical'], ['snare', 'Snare'], ['tom', 'Tom'], ['bass', 'Bass'],
-          ['dunun', 'Dunun'], ['guembri', 'Guembri'], ['mbira', 'Mbira'],
+          ['tupan', 'Tapan'], ['dunun', 'Dunun'], ['guembri', 'Guembri'], ['mbira', 'Mbira'],
           ['pluck', 'Pluck'], ['bow', 'Bow'], ['wind', 'Wind'],
           ['voice', 'Voice'], ['shaker', 'Shaker'], ['metal', 'Metal'], ['clap', 'Clap']
         ];
@@ -466,8 +498,11 @@
     // On desktop, Native mode with nothing playing has no tempo yet, so hide the readout in the top bar.
     // On mobile, tempo lives inside Settings, so keep the BPM counter visible there for quick adjustment.
     const empty = !isMobile && native && !cur;
-    const shownBpm = native && cur ? byId[cur].bpm : state.bpm;
+    const shownBpm = cur ? effectiveBpm(byId[cur]) : (native ? state.bpm : state.bpm);
     $('bpm-value').textContent = empty ? '' : shownBpm;
+    const accelIcon = $('tempo-accel-icon');
+    if (accelIcon) accelIcon.hidden = !state.accelerando;
+    $('tempo-btn').classList.toggle('is-accel', !!state.accelerando);
     $('tempo-btn').hidden = empty;
     $('tempo-btn').classList.toggle('is-native-idle', isMobile && native && !cur);
     if (empty && !$('tempo-pop').hidden) { $('tempo-pop').hidden = true; $('tempo-btn').setAttribute('aria-expanded', 'false'); $('tempo-btn').classList.remove('active'); }
@@ -497,16 +532,21 @@
   }
   function partLanes(id) {
     const r = byId[id], s = state.rows[id], out = [];
-    out.push({ id: 'kick', label: s.four ? 'Kick (4/4)' : 'Kick', pattern: patternOf(r, 'kick'), grid: gridOf(r, 'kick'), locked: !!s.four, muted: muteOf(r, 'kick') });
+    const kickPat = patternOf(r, 'kick'), kickGrid = gridOf(r, 'kick');
+    out.push({ id: 'kick', label: s.four ? 'Kick (4/4)' : 'Kick', pattern: kickPat, grid: kickGrid, stepBeats: s.four ? 1 : RX.stepBeats(r), beats: RX.beatGroups(r, kickGrid, kickPat.length), locked: !!s.four, muted: muteOf(r, 'kick') });
     const shown = (lane) => !fillerOff(r, lane) && /[^.]/.test(patternOf(r, lane));
     if (multi(r) && !collapsed(r)) {
       const G = groupsOf(r);
       r.topLines.forEach((tl, idx) => {
         const lane = 'top' + idx;
-        if (G.leader[idx] === idx && shown(lane)) out.push({ id: lane, label: G.members[idx].map((m) => r.topLines[m].name).join(' + '), pattern: patternOf(r, lane), grid: r.steps, muted: muteOf(r, lane) });
+        if (G.leader[idx] === idx && shown(lane)) {
+          const pat = patternOf(r, lane);
+          out.push({ id: lane, label: G.members[idx].map((m) => r.topLines[m].name).join(' + '), pattern: pat, grid: r.steps, stepBeats: RX.stepBeats(r), beats: RX.beatGroups(r, r.steps, pat.length), muted: muteOf(r, lane) });
+        }
       });
     } else if (shown('top')) {
-      out.push({ id: 'top', label: VOICE_LABEL[voiceOf(r)] || cap(voiceOf(r)), pattern: patternOf(r, 'top'), grid: r.steps, muted: muteOf(r, 'top') });
+      const pat = patternOf(r, 'top');
+      out.push({ id: 'top', label: VOICE_LABEL[voiceOf(r)] || cap(voiceOf(r)), pattern: pat, grid: r.steps, stepBeats: RX.stepBeats(r), beats: RX.beatGroups(r, r.steps, pat.length), muted: muteOf(r, 'top') });
     }
     return out;
   }
@@ -601,18 +641,33 @@
     paintTempo();
     RX.nodeMap.paint();
   }
+  function onBar(id, bars) {
+    if (!state.accelerando || !bars || bars % 2 !== 0) return;
+    const r = byId[id];
+    if (!r) return;
+    const base = bpmOf(r);
+    const next = Math.min(300, base + accelOffset + 2);
+    accelOffset = Math.max(0, next - base);
+    paintTempo();
+  }
+  function onSwitch() {
+    if (state.tempoMode === 'native') accelOffset = 0;
+    paintPlaying();
+  }
   function togglePlay(id) {
     if (id) lastPlayed = id;
     clearPlayhead();
     const cur = RX.audio.playing();
     if (cur === id) {
       RX.audio.stop();
+      accelOffset = 0;
       pendingSwitchTarget = null;
     } else if (cur) {
       // Another pattern is playing — schedule switch at next bar boundary
-      RX.audio.scheduleSwitch(id, playState, onStep, paintPlaying);
+      RX.audio.scheduleSwitch(id, playState, onStep, onSwitch, onBar);
     } else {
-      RX.audio.play(id, playState, onStep, paintPlaying);
+      accelOffset = 0;
+      RX.audio.play(id, playState, onStep, onSwitch, onBar);
     }
     paintPlaying();
   }
@@ -621,6 +676,7 @@
   function setBpm(v) {
     state.bpm = Math.max(60, Math.min(300, Math.round(v)));
     state.tempoMode = 'set';
+    accelOffset = 0;
     paintTempo(); save();
   }
 
@@ -893,6 +949,30 @@
     $('bpm-slider').addEventListener('input', (e) => setBpm(+e.target.value));
     $('bpm-down').addEventListener('click', () => setBpm(state.bpm - 1));
     $('bpm-up').addEventListener('click', () => setBpm(state.bpm + 1));
+    const paintAccel = () => {
+      const btn = $('accel-toggle');
+      if (btn) btn.setAttribute('aria-pressed', String(!!state.accelerando));
+      document.querySelectorAll('#accelerando .m3-pill-tab').forEach((b) => {
+        b.classList.toggle('active', (b.dataset.accel === 'on') === !!state.accelerando);
+      });
+      paintTempo();
+    };
+    const setAccelerando = (on) => {
+      state.accelerando = !!on;
+      if (!state.accelerando) accelOffset = 0;
+      paintAccel(); save();
+    };
+    const accelToggle = $('accel-toggle');
+    if (accelToggle) accelToggle.addEventListener('click', () => setAccelerando(!state.accelerando));
+    const accelHost = $('accelerando');
+    if (accelHost) {
+      [['off', 'Off'], ['on', 'On']].forEach(([v, label]) => {
+        const b = el('button', 'm3-pill-tab', label); b.dataset.accel = v;
+        b.addEventListener('click', () => setAccelerando(v === 'on'));
+        accelHost.appendChild(b);
+      });
+    }
+    paintAccel();
     const amount = (key, slider, label) => {
       const paint = () => { $(label).textContent = Math.round(state[key] * 100) + '%'; $(slider).value = Math.round(state[key] * 100); };
       $(slider).addEventListener('input', (e) => { state[key] = +e.target.value / 100; paint(); save(); });
@@ -1138,7 +1218,7 @@
       try { localStorage.setItem('rx-theme', next); } catch (e) {}
       paintTheme(window.RX_applyTheme());
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && RX.audio.playing()) { RX.audio.stop(); clearPlayhead(); paintPlaying(); } });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && RX.audio.playing()) { RX.audio.stop(); accelOffset = 0; clearPlayhead(); paintPlaying(); } });
     // Space starts/stops the drums from anywhere: the playing rhythm, else the map panel's
     // selection, else the last one played. A focused control keeps its own space key —
     // a field types, a button clicks, a map node plays itself — so no double toggle.

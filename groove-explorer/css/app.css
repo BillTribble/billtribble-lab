@@ -56,8 +56,12 @@ h1, h2 { font-family: var(--md-ref-typeface-brand); margin: 0; font-weight: 500;
 .tempo { display: flex; align-items: center; gap: 8px; }
 .tempo-readout {
   min-width: 88px; height: 44px; padding: 0 12px; border-radius: 9999px; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: flex-end;
   font-family: var(--md-ref-typeface-brand); font-size: 28px; font-weight: 500; line-height: 44px;
 }
+.tempo-readout.is-accel { color: var(--md-sys-color-primary); }
+.tempo-accel-icon { font-size: 18px; margin-left: 4px; color: var(--md-sys-color-primary); }
+.tempo-accel-icon[hidden] { display: none; }
 #tempo-mode .tl-long { display: none; }
 @media (min-width: 1200px) { #tempo-mode .tl-short { display: none; } #tempo-mode .tl-long { display: inline; } }
 .tempo-readout[hidden] { display: none; } /* Native mode with nothing playing has no tempo to show */
@@ -65,10 +69,21 @@ h1, h2 { font-family: var(--md-ref-typeface-brand); margin: 0; font-weight: 500;
 /* Tempo fader popup under the app bar (overlay, so it carries an elevation shadow). */
 .tempo-pop {
   position: absolute; top: calc(100% - 4px); right: 24px; z-index: 20;
-  width: min(420px, calc(100% - 24px)); display: flex; align-items: center; gap: 8px; padding: 8px;
+  width: min(420px, calc(100% - 24px)); display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px;
   border-radius: 16px; background: var(--md-sys-color-surface-container-high);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
 }
+.tempo-pop[hidden] { display: none; }
+.tempo-pop-row { display: flex; align-items: center; gap: 8px; }
+.tempo-pop-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 2px; }
+.accel-toggle {
+  display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; border-radius: 9999px;
+  font-size: 13px; font-weight: 500; background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant);
+}
+.accel-toggle .material-symbols-outlined { font-size: 17px; }
+.accel-toggle:hover { background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
+.accel-toggle[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.tempo-pop-hint { font-size: 12px; color: var(--md-sys-color-on-surface-variant); white-space: nowrap; }
 [data-theme="dark"] .tempo-pop { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6); }
 .tempo-pop .tempo-slider { flex: 1 1 0; width: auto; min-width: 0; }
 .tempo-unit { font-family: var(--md-ref-typeface-plain); font-size: 13px; color: var(--md-sys-color-on-surface-variant); margin-left: 4px; }
@@ -384,11 +399,28 @@ h1, h2 { font-family: var(--md-ref-typeface-brand); margin: 0; font-weight: 500;
 .lane-muted .steps { opacity: 0.35; }
 .lane-fold { margin-left: auto; }
 .lane-fold[hidden] + .lane-download { margin-left: auto; }
+.beat-ruler {
+  display: grid; grid-template-columns: repeat(var(--cols, 16), minmax(0, 1fr)); gap: 4px;
+  margin-bottom: -4px;
+}
+.beat-ruler[hidden] { display: none; }
+.beat-ruler-cell {
+  display: flex; align-items: center; justify-content: center; min-width: 0; height: 16px; border-radius: 4px;
+  font-size: 10px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+  background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface-variant);
+}
+.beat-ruler-cell.is-slow {
+  background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface);
+}
 .steps { display: grid; gap: 4px; }
 /* Column count comes from the lane length (--cols), so any meter lays out as one row. */
 .steps { grid-template-columns: repeat(var(--cols, 16), minmax(0, 1fr)); }
-.step { height: 40px; min-width: 0; -webkit-user-select: none; user-select: none; border-radius: 8px; background: var(--md-sys-color-surface-container); }
+.step { position: relative; height: 40px; min-width: 0; -webkit-user-select: none; user-select: none; border-radius: 8px; background: var(--md-sys-color-surface-container); }
 .step-beat { background: var(--md-sys-color-surface-container-highest); }
+.step-group-start::before {
+  content: ''; position: absolute; left: -2.5px; top: 5px; bottom: 5px; width: 1.5px; border-radius: 1px;
+  background: var(--md-sys-color-outline-variant); pointer-events: none;
+}
 .step-ghost { background: var(--md-sys-color-primary-container); }
 .step-hit { background: var(--md-sys-color-secondary); }
 .step-accent { background: var(--md-sys-color-primary); box-shadow: inset 0 0 0 3px var(--md-sys-color-on-primary-container); }
@@ -458,6 +490,8 @@ h1, h2 { font-family: var(--md-ref-typeface-brand); margin: 0; font-weight: 500;
   .lane-head { gap: 8px; }
   .lane-toggle { min-height: 44px; border-radius: 22px; }
   /* Long lanes wrap into two rows on phones (--cols-m). */
+  .lane-wrapped .beat-ruler { display: none; }
+  .lane-wrapped .step-wrap-row2::before { display: none; }
   .lane .steps { grid-template-columns: repeat(var(--cols-m, var(--cols, 8)), minmax(0, 1fr)); }
   .step { height: 44px; }
 }
@@ -566,10 +600,23 @@ h1, h2 { font-family: var(--md-ref-typeface-brand); margin: 0; font-weight: 500;
 .map-lane-label .material-symbols-outlined { font-size: 16px; }
 .map-lane-muted .map-lane-label { background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant); }
 .map-lane-muted .map-steps { opacity: 0.35; }
+.map-beat-ruler {
+  display: grid; grid-template-columns: repeat(var(--cols, 16), minmax(0, 1fr)); gap: 3px;
+}
+.map-beat-ruler-cell {
+  display: flex; align-items: center; justify-content: center; min-width: 0; height: 14px; border-radius: 3px;
+  font-size: 9px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
+  background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface-variant);
+}
+.map-beat-ruler-cell.is-slow {
+  background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface);
+}
 .map-steps { display: grid; grid-template-columns: repeat(var(--cols, 16), minmax(0, 1fr)); gap: 3px; }
-.map-step { height: 18px; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: var(--md-sys-color-surface-container); }
+.map-step { position: relative; height: 18px; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: var(--md-sys-color-surface-container); }
 /* Desktop: the panel has room beside the map, so the lanes go full-height like the list. */
 @media (min-width: 841px) {
+  .map-beat-ruler { gap: 4px; }
+  .map-beat-ruler-cell { height: 16px; border-radius: 4px; font-size: 10px; }
   .map-steps { gap: 4px; }
   .map-step { height: 40px; border-radius: 8px; }
 }
@@ -577,6 +624,10 @@ button.map-step { cursor: pointer; }
 .map-steps-locked .map-step { opacity: 0.7; }
 /* Compact on purpose: one row per lane, so a whole ensemble fits in the panel on a phone. */
 .map-step-beat { background: var(--md-sys-color-surface-container-highest); }
+.map-step-group-start::before {
+  content: ''; position: absolute; left: -2px; top: 3px; bottom: 3px; width: 1.5px; border-radius: 1px;
+  background: var(--md-sys-color-outline-variant); pointer-events: none;
+}
 .map-step-ghost { background: var(--md-sys-color-primary-container); }
 .map-step-hit { background: var(--md-sys-color-secondary); }
 .map-step-accent { background: var(--md-sys-color-primary); }

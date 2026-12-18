@@ -939,6 +939,7 @@ RX.nodeMap = (function () {
     head.appendChild(el('span', 'map-panel-sub', [hooks.region(id), groupLabel[id], hooks.bpm(id) + ' bpm'].filter(Boolean).join(' · ')));
     panel.appendChild(head);
     const body = el('div', 'map-panel-lanes');
+    let rulerShown = false;
     panelLanes = hooks.lanes(id).map((lane) => {
       const row = el('div', 'map-lane' + (lane.muted ? ' map-lane-muted' : ''));
       // The part name mutes / unmutes the part, like the list's mute button.
@@ -949,13 +950,27 @@ RX.nodeMap = (function () {
       name.title = (lane.muted ? 'Unmute ' : 'Mute ') + lane.label;
       name.addEventListener('click', () => { hooks.toggleMute(id, lane.ids); refreshPanel(); });
       row.appendChild(name);
-      const grid = el('div', 'map-steps' + (lane.locked ? ' map-steps-locked' : ''));
       const n = lane.pattern.length;
+      const bg = lane.beats || { starts: new Set(Array.from({ length: n }, (_, i) => i).filter((i) => i % Math.max(1, lane.grid / 4) === 0)), groups: null, labels: null, asymmetric: false };
+      if (!rulerShown && bg.groups && bg.labels) {
+        const ruler = el('div', 'map-beat-ruler');
+        ruler.style.setProperty('--cols', n);
+        ruler.setAttribute('aria-hidden', 'true');
+        bg.groups.forEach((span, gi) => {
+          const cell = el('span', 'map-beat-ruler-cell' + (bg.labels[gi] >= 3 ? ' is-slow' : ''), String(bg.labels[gi]));
+          cell.style.gridColumn = 'span ' + span;
+          ruler.appendChild(cell);
+        });
+        row.appendChild(ruler);
+        rulerShown = true;
+      }
+      const grid = el('div', 'map-steps' + (lane.locked ? ' map-steps-locked' : ''));
       grid.style.setProperty('--cols', n);
-      const beat = Math.max(1, lane.grid / 4);
       const cells = [...lane.pattern].map((c, i) => {
+        const isBeat = bg.starts.has(i);
+        const isGroupStart = bg.asymmetric && i > 0 && isBeat;
         // Tap a step to turn it on or off (same edit as the list view); the 4/4 kick is shown but locked.
-        const s = el(lane.locked ? 'span' : 'button', 'map-step' + (i % beat === 0 ? ' map-step-beat' : '') + (c === 'X' ? ' map-step-accent' : c === 'x' ? ' map-step-hit' : c === 'o' ? ' map-step-ghost' : ''));
+        const s = el(lane.locked ? 'span' : 'button', 'map-step' + (isBeat ? ' map-step-beat' : '') + (isGroupStart ? ' map-step-group-start' : '') + (c === 'X' ? ' map-step-accent' : c === 'x' ? ' map-step-hit' : c === 'o' ? ' map-step-ghost' : ''));
         if (!lane.locked) {
           s.setAttribute('aria-label', lane.label + ' step ' + (i + 1) + (c === '.' ? ', off' : ', on'));
           s.addEventListener('click', () => { hooks.toggleStep(id, lane.ids, i); refreshPanel(); });
@@ -963,7 +978,7 @@ RX.nodeMap = (function () {
         grid.appendChild(s); return s;
       });
       row.appendChild(grid); body.appendChild(row);
-      return { cells, grid: lane.grid, now: -1 };
+      return { cells, grid: lane.grid, stepBeats: lane.stepBeats || (4 / lane.grid), now: -1 };
     });
     panel.appendChild(body);
     // Info below the instrument rows, always visible: scroll the panel to read it.
@@ -1026,7 +1041,7 @@ RX.nodeMap = (function () {
   function step(id, abs, beats) {
     if (id !== panelId || beats == null) return;
     panelLanes.forEach((l) => {
-      const k = Math.floor(beats / (4 / l.grid) + 1e-6) % l.cells.length;
+      const k = Math.floor(beats / l.stepBeats + 1e-6) % l.cells.length;
       if (k === l.now) return;
       if (l.now >= 0) l.cells[l.now].classList.remove('map-step-now');
       l.cells[k].classList.add('map-step-now'); l.now = k;

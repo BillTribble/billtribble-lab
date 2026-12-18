@@ -99,6 +99,9 @@ window.RX = window.RX || {};
     gankino: [43.41, 24.62, 'Pleven, Bulgaria'],
     lesno: [41.03, 21.34, 'Bitola, North Macedonia'],
     daychovo: [41.93, 25.56, 'Haskovo, Bulgaria'],
+    grancharsko: [42.34, 23.56, 'Samokov (Shopluk), Bulgaria'],
+    'krivo-sadovsko': [42.13, 24.94, 'Sadovo (Plovdiv), Bulgaria'],
+    'pravo-horo': [41.58, 24.71, 'Smolyan (Rhodope Mountains), Bulgaria'],
     barynya: [54.63, 39.74, 'Ryazan, Russia'],
     // ── India ──
     teental: [28.61, 77.21, 'Delhi'],

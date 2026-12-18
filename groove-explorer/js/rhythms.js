@@ -587,7 +587,7 @@ RX.RHYTHMS = [
       { name: 'Riq', pattern: 'x...x...', sound: 'metal' }
     ] },
 
-  { id: 'samai-thaqil', name: 'Samai Thaqil (Heavy Samai)', region: 'Turkey / Arab Classical', bpm: 80, range: '70–90', steps: 10, family: 'samai',
+  { id: 'samai-thaqil', name: 'Samai Thaqil (Heavy Samai)', region: 'Turkey / Arab Classical', bpm: 80, range: '70–90', steps: 10, beats: [3, 2, 2, 3], family: 'samai',
     core: 'X..x.XXx..', coreName: 'Dum tek, dum dum tek (10/8)',
     kick: 'x....xx...', top: 'X..x.XXx..', sound: 'darbuka', groove: 'straight', src: 'std',
     etymology: 'Arabic "samai" = from Turkish "saz semai" = instrumental form. "Thaqil" = heavy/slow. 10/8 = 3+2+2+3. Muwashshah repertoire.',
@@ -608,7 +608,7 @@ RX.RHYTHMS = [
       { name: 'Riq', pattern: 'x.x.x.x.x.x.', sound: 'metal' }
     ] },
 
-  { id: 'jurjina', name: 'Jurjina (Curcuna)', region: 'Iraq / Iran / Turkey', bpm: 100, range: '90–110', steps: 10, family: 'jurjina',
+  { id: 'jurjina', name: 'Jurjina (Curcuna)', region: 'Iraq / Iran / Turkey', bpm: 100, range: '90–110', steps: 10, beats: [3, 2, 2, 3], family: 'jurjina',
     core: 'X..x.X.x..', coreName: '3+2+2+3',
     kick: 'x....x....', top: 'X..x.X.x..', sound: 'darbuka', groove: 'straight', src: 'std',
     etymology: 'From "Gurj" = Georgia. Or "Jurjina" = Georgian woman. 10/8 = 2+2+2+2+2 or 3+3+2+2. Kurdish/Iraqi folk.',
@@ -620,7 +620,7 @@ RX.RHYTHMS = [
     ] },
 
 
-  { id: 'karsilama', name: 'Karsilama (9/8)', region: 'Turkey / Greece / Balkans', bpm: 110, range: '100–120', steps: 18, family: 'karsilama',
+  { id: 'karsilama', name: 'Karsilama (9/8)', region: 'Turkey / Greece / Balkans', bpm: 110, range: '100–120', steps: 18, beats: [2, 2, 2, 3], family: 'karsilama',
     core: 'X.o.X.o.X.o.X.o.o.', coreName: '2+2+2+3',
     kick: 'x...x...x...x.....', top: 'X.o.X.o.X.o.X.o.o.', sound: 'darbuka', groove: 'straight', src: 'std',
     etymology: 'Turkish "karsilama" = face-to-face / greeting. 9/8 = 2+2+2+3. Couple dance. "Aksak" = limping.',
@@ -632,7 +632,7 @@ RX.RHYTHMS = [
       { name: 'Darbuka (tek)', pattern: '..x...x...x...x.x.', sound: 'snare' }
     ] },
 
-  { id: 'laz', name: 'Laz / Mantilatos (7/8)', region: 'Black Sea (Turkey/Georgia)', bpm: 120, range: '110–130', steps: 14, family: 'laz',
+  { id: 'laz', name: 'Laz / Mantilatos (7/8)', region: 'Black Sea (Turkey/Georgia)', bpm: 120, range: '110–130', steps: 14, beats: [2, 2, 3], family: 'laz',
     core: 'X.o.X.o.X.o.o.', coreName: '2+2+3',
     kick: 'x...x...x.....', top: 'X.o.X.o.X.o.o.', sound: 'darbuka', groove: 'straight', src: 'std',
     etymology: '"Laz" = Laz people (Black Sea). "Mantilatos" = from Italian "mantello" = cloak. 7/8 = 3+2+2 or 2+2+3. Fast, energetic.',
@@ -655,7 +655,7 @@ RX.RHYTHMS = [
       { name: 'Violin/Oud', pattern: 'x.......x.......', sound: 'bow' }
     ] },
 
-  { id: 'dawr-hindi', name: 'Dawr Hindi / Devr-i Hindi (7/8)', region: 'Arab Classical / Turkey', bpm: 100, range: '90–110', steps: 14, family: 'dawr-hindi',
+  { id: 'dawr-hindi', name: 'Dawr Hindi / Devr-i Hindi (7/8)', region: 'Arab Classical / Turkey', bpm: 100, range: '90–110', steps: 14, beats: [3, 2, 2], family: 'dawr-hindi',
     core: 'X.x.x.X...x...', coreName: 'Dum tek tek, dum tek (3+2+2)',
     kick: 'x.....x.......', top: 'X.x.x.X...x...', sound: 'darbuka', groove: 'straight', src: 'std',
     etymology: '"Dawr hindi" = Indian cycle. "Devr-i hindi" = Ottoman Turkish for Indian cycle. 7/8 in muwashshah. Not actually Indian.',
@@ -677,92 +677,118 @@ RX.RHYTHMS = [
       { name: 'Oud', pattern: 'x.......x.......', sound: 'pluck' }
     ] },
 
-  // ── Balkan Odd Meters ──
-  { id: 'kopanitsa', name: 'Kopanitsa (11/16)', region: 'Bulgaria (Shopluk)', bpm: 160, range: '150–180', steps: 22, family: 'balkan-11',
-    core: 'X.o.X.o.X.o.o.X.o.X.o.', coreName: '2+2+3+2+2',
-    kick: 'x...x...x.....x...x...', top: 'X.o.X.o.X.o.o.X.o.X.o.', sound: 'tupan', groove: 'straight', src: 'std',
+  // ── Balkan Odd Meters & Bulgarian Horos ──
+  { id: 'pravo-horo', name: 'Pravo Horo (2/4)', mapLabel: 'Pravo Horo', region: 'Bulgaria (Rhodope)', bpm: 116, range: '104–130', steps: 16, family: 'balkan-2',
+    core: 'X.o.x.o.X.o.x.ox', coreName: '2/4 Pravo (kiyak + palka)',
+    kick: 'x...x...x...x...', top: 'X.o.x.o.X.o.x.ox', sound: 'tupan', groove: 'sw16:58', src: 'std',
+    etymology: 'Bulgarian "pravo" = straight/right + "horo" = circle dance. The foundational 2/4 (often triple-lilted 6/8) village circle dance across Bulgaria, especially iconic in the Rhodope Mountains over deep kaba gaida.',
+    note: 'Straight 2/4 (two bars shown) with a gentle Rhodope lilt: heavy tapan beater (kiyak) on the downbeats, crisp thin switch (palka) answering on the offbeats with a double-switch pickup into bar 1, under the deep low-pitched kaba gaida bagpipe.',
+    topLines: [
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.x.o.X.o.x.ox', sound: 'tupan' },
+      { name: 'Kaba Gaida (low bagpipe)', pattern: 'X...x.o.X...x.o.', sound: 'wind' },
+      { name: 'Tambura (drone)', pattern: 'x.x.x.x.x.x.x.x.', sound: 'pluck' }
+    ] },
+
+  { id: 'kopanitsa', name: 'Kopanitsa (11/16)', region: 'Bulgaria (Shopluk)', bpm: 160, range: '150–180', steps: 22, beats: [2, 2, 3, 2, 2], family: 'balkan-11',
+    core: 'X.o.X.o.X.o.x.X.o.X.o.', coreName: '2+2+3+2+2',
+    kick: 'x...x...x.....x...x...', top: 'X.o.X.o.X.o.x.X.o.X.o.', sound: 'tupan', groove: 'straight', src: 'std',
     etymology: 'Bulgarian "kopanitsa" = from "kopam" = to dig/hoe. "Digging dance." 11/16 = 2+2+3+2+2 (QQSQQ). Fast line dance.',
-    note: '11/16 = 5 beats (2+2+3+2+2). "Quick-quick-slow-quick-quick." Shopluk region. Gankino horo = faster northern version. Contrast part added: the weak eighths between the group starts, so the accents have something to answer; the full steady pulse is still there under Pulse parts.',
+    note: '11/16 = 5 beats (2+2+3+2+2). "Quick-quick-slow-quick-quick." Shopluk region. Gankino horo = faster northern version. Two-headed tapan pairs heavy curved-beater (kiyak) beat starts with crisp wooden-switch (palka) fills.',
     topLines: [
-      { name: 'Tupan (bass drum)', pattern: 'x...x...x.....x...x...', sound: 'dunun' },
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.X.o.X.o.x.X.o.X.o.', sound: 'tupan' },
       { name: 'Tambura (lute)', pattern: 'x.x.x.x.x.x.x.x.x.x.x.', sound: 'pluck' },
-      { name: 'Gaida (bagpipe)', pattern: 'x...x...x.....x...x...', sound: 'wind' },
-      { name: 'Tarambuka / darbuka (tek)', pattern: '..x...x...x.x...x...x.', sound: 'snare' }
+      { name: 'Gaida (bagpipe)', pattern: 'x...x...x.....x...x...', sound: 'wind' }
     ] },
 
-  { id: 'rachenitsa', name: 'Rachenitsa (7/16)', region: 'Bulgaria', bpm: 180, range: '170–200', steps: 14, family: 'balkan-7',
-    core: 'X.o.X.o.X.o.o.', coreName: '2+2+3',
-    kick: 'x...x...x.....', top: 'X.o.X.o.X.o.o.', sound: 'tupan', groove: 'straight', src: 'std',
+  { id: 'rachenitsa', name: 'Rachenitsa (7/16)', region: 'Bulgaria', bpm: 180, range: '170–200', steps: 14, beats: [2, 2, 3], family: 'balkan-7',
+    core: 'X.o.X.o.X.o.x.', coreName: '2+2+3',
+    kick: 'x...x...x.....', top: 'X.o.X.o.X.o.x.', sound: 'tupan', groove: 'straight', src: 'std',
     etymology: 'Bulgarian "rachenitsa" = from "rachena" = arm/hand. "Arm dance" — hands on hips/shoulders. 7/16 = 2+2+3 (QQS). Solo/couple/choral.',
-    note: '7/16 = 3 beats (2+2+3). "Quick-quick-slow." National dance. Regional variations: Macedonian (slow), Thracian (fast). Contrast part added: the weak eighths between the group starts, so the accents have something to answer; the full steady pulse is still there under Pulse parts.',
+    note: '7/16 = 3 beats (2+2+3). "Quick-quick-slow." National dance. Regional variations: Macedonian (slow), Thracian (fast). Two-headed tapan drives beat starts with the heavy kiyak beater and snaps the 3-unit turnaround with the thin palka switch.',
     topLines: [
-      { name: 'Tupan', pattern: 'x...x...x.....', sound: 'dunun' },
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.X.o.X.o.x.', sound: 'tupan' },
       { name: 'Tambura', pattern: 'x.x.x.x.x.x.x.', sound: 'pluck' },
-      { name: 'Gadulka (fiddle)', pattern: 'x...x...x.....', sound: 'bow' },
-      { name: 'Tarambuka / darbuka (tek)', pattern: '..x...x...x.x.', sound: 'snare' }
+      { name: 'Gadulka (fiddle)', pattern: 'x...x...x.....', sound: 'bow' }
     ] },
 
-  { id: 'paidushko', name: 'Paidushko Horo (5/16)', region: 'Bulgaria / Macedonia', bpm: 200, range: '190–220', steps: 10, family: 'balkan-5',
-    core: 'X.o.X.o.o.', coreName: '2+3',
-    kick: 'x...x.....', top: 'X.o.X.o.o.', sound: 'tupan', groove: 'straight', src: 'std',
+  { id: 'paidushko', name: 'Paidushko Horo (5/16)', region: 'Bulgaria / Macedonia', bpm: 200, range: '190–220', steps: 10, beats: [2, 3], family: 'balkan-5',
+    core: 'X.o.X.o.x.', coreName: '2+3',
+    kick: 'x...x.....', top: 'X.o.X.o.x.', sound: 'tupan', groove: 'straight', src: 'std',
     etymology: 'Bulgarian "paidushko" = from "paidus" = child/lad. "Lad\'s dance." 5/16 = 2+3 (QS). Quick-slow heartbeat rhythm.',
-    note: '5/16 = 2 beats (2+3). "Quick-slow" like rapid heartbeat. Simple but driving. Mixed-gender line dance. Contrast part added: the weak eighths between the group starts, so the accents have something to answer; the full steady pulse is still there under Pulse parts.',
+    note: '5/16 = 2 beats (2+3). "Quick-slow" like a brisk limping heartbeat. Simple but driving mixed-gender line dance led by two-headed tapan (kiyak boom on 1 & 3, palka switch pickup on 5).',
     topLines: [
-      { name: 'Tupan', pattern: 'x...x.....', sound: 'dunun' },
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.X.o.x.', sound: 'tupan' },
       { name: 'Tambura', pattern: 'x.x.x.x.x.', sound: 'pluck' },
-      { name: 'Gaida', pattern: 'x...x.....', sound: 'wind' },
-      { name: 'Tarambuka / darbuka (tek)', pattern: '..x...x.x.', sound: 'snare' }
+      { name: 'Gaida', pattern: 'x...x.....', sound: 'wind' }
     ] },
 
-  { id: 'gankino', name: 'Gankino Horo (11/16 fast)', region: 'Bulgaria (Northern)', bpm: 200, range: '190–220', steps: 22, family: 'balkan-11',
-    core: 'X.o.X.o.X.o.o.X.o.X.o.', coreName: '2+2+3+2+2',
-    kick: 'x...x...x.....x...x...', top: 'X.o.X.o.X.o.o.X.o.X.o.', sound: 'tupan', groove: 'straight', src: 'std',
+  { id: 'gankino', name: 'Gankino Horo (11/16 fast)', region: 'Bulgaria (Northern)', bpm: 200, range: '190–220', steps: 22, beats: [2, 2, 3, 2, 2], family: 'balkan-11',
+    core: 'X.o.X.o.X.o.x.X.o.X.x.', coreName: '2+2+3+2+2',
+    kick: 'x...x...x.....x...x...', top: 'X.o.X.o.X.o.x.X.o.X.x.', sound: 'tupan', groove: 'straight', src: 'std',
     etymology: '"Gankino" = from personal name Ganka. Northern Bulgarian fast kopanitsa. "Gankino horo" = Ganka\'s dance.',
-    note: 'Faster northern kopanitsa. Same 2+2+3+2+2 but 200+ bpm. Virtuoso gaida/tambura. Contrast part added: the weak eighths between the group starts, so the accents have something to answer; the full steady pulse is still there under Pulse parts.',
+    note: 'Faster northern kopanitsa. Same 2+2+3+2+2 grouping at 200+ bpm with virtuoso gaida/tambura and crisp two-headed tapan kiyak-and-palka drive.',
     topLines: [
-      { name: 'Tupan', pattern: 'x...x...x.....x...x...', sound: 'dunun' },
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.X.o.X.o.x.X.o.X.x.', sound: 'tupan' },
       { name: 'Tambura', pattern: 'x.x.x.x.x.x.x.x.x.x.x.', sound: 'pluck' },
-      { name: 'Gaida', pattern: 'x...x...x.....x...x...', sound: 'wind' },
-      { name: 'Tarambuka / darbuka (tek)', pattern: '..x...x...x.x...x...x.', sound: 'snare' }
+      { name: 'Gaida', pattern: 'x...x...x.....x...x...', sound: 'wind' }
     ] },
 
-  { id: 'lesno', name: 'Lesno (7/8 slow)', region: 'Macedonia / Bulgaria', bpm: 90, range: '80–100', steps: 14, family: 'balkan-7',
-    core: 'X.o.o.X.o.X.o.', coreName: '3+2+2',
-    kick: 'x.....x...x...', top: 'X.o.o.X.o.X.o.', sound: 'tupan', groove: 'straight', src: 'std',
+  { id: 'lesno', name: 'Lesno (7/8 slow)', region: 'Macedonia / Bulgaria', bpm: 90, range: '80–100', steps: 14, beats: [3, 2, 2], family: 'balkan-7',
+    core: 'X.o.x.X.o.X.x.', coreName: '3+2+2',
+    kick: 'x.....x...x...', top: 'X.o.x.X.o.X.x.', sound: 'tupan', groove: 'straight', src: 'std',
     etymology: 'Macedonian "lesno" = easy/simple. Slow 7/8 = 3+2+2. "Macedonian ruchenitsa." Wedding dance.',
-    note: 'Slow 7/8 (3+2+2). Easier "Macedonian ruchenitsa." Weighted steps. Often at weddings. Contrast part added: the weak eighths between the group starts, so the accents have something to answer; the full steady pulse is still there under Pulse parts.',
+    note: 'Slow 7/8 (3+2+2). Weighted opening slow beat followed by two quick steps. Often danced at weddings; two-headed tapan anchors the 3-2-2 gait with kiyak bass and dry palka offbeats.',
     topLines: [
-      { name: 'Tupan', pattern: 'x.....x...x...', sound: 'dunun' },
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.x.X.o.X.x.', sound: 'tupan' },
       { name: 'Tambura', pattern: 'x.x.x.x.x.x.x.', sound: 'pluck' },
-      { name: 'Kaval (flute)', pattern: 'x.....x...x...', sound: 'wind' },
-      { name: 'Tarambuka / darbuka (tek)', pattern: '..x.x...x...x.', sound: 'snare' }
+      { name: 'Kaval (flute)', pattern: 'x.....x...x...', sound: 'wind' }
     ] },
 
-  { id: 'daychovo', name: 'Daychovo Horo (9/16)', region: 'Bulgaria (Thrace)', bpm: 140, range: '130–150', steps: 18, family: 'balkan-9',
-    core: 'X.o.X.o.X.o.X.o.o.', coreName: '2+2+2+3',
-    kick: 'x...x...x...x.....', top: 'X.o.X.o.X.o.X.o.o.', sound: 'tupan', groove: 'straight', src: 'std',
+  { id: 'daychovo', name: 'Daychovo Horo (9/16)', region: 'Bulgaria (Thrace)', bpm: 140, range: '130–150', steps: 18, beats: [2, 2, 2, 3], family: 'balkan-9',
+    core: 'X.o.X.o.X.o.X.o.x.', coreName: '2+2+2+3',
+    kick: 'x...x...x...x.....', top: 'X.o.X.o.X.o.X.o.x.', sound: 'tupan', groove: 'straight', src: 'std',
     etymology: '"Daychovo" = from "Daycho" (personal name). Thracian 9/16 = 2+2+2+3. "Quick-quick-quick-slow."',
-    note: '9/16 = 4 beats (2+2+2+3). Thracian style. Fast, energetic. Often transitions to rachenitsa. Contrast part added: the weak eighths between the group starts, so the accents have something to answer; the full steady pulse is still there under Pulse parts.',
+    note: '9/16 = 4 beats (2+2+2+3). Thracian style; fast, energetic, and often switches straight into rachenitsa or pravo horo in live suites. Two-headed tapan kiyak booms on the 4 beat starts while the palka switch fills the offbeats.',
     topLines: [
-      { name: 'Tupan', pattern: 'x...x...x...x.....', sound: 'dunun' },
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.X.o.X.o.X.o.x.', sound: 'tupan' },
       { name: 'Tambura', pattern: 'x.x.x.x.x.x.x.x.x.', sound: 'pluck' },
-      { name: 'Gaida', pattern: 'x...x...x...x.....', sound: 'wind' },
-      { name: 'Tarambuka / darbuka (tek)', pattern: '..x...x...x...x.x.', sound: 'snare' }
+      { name: 'Gaida', pattern: 'x...x...x...x.....', sound: 'wind' }
     ] },
 
-  { id: 'sedi-donka', name: 'Sedi Donka (25/16)', region: 'Bulgaria', bpm: 120, range: '110–130', steps: 50, family: 'balkan-complex',
-    core: 'X.o.o.X.o.X.o.X.o.o.X.o.X.o.X.o.X.o.X.o.o.X.o.X.o.', coreName: '7+7+11 (3+2+2, 3+2+2, 2+2+3+2+2)',
-    kick: 'x.....x...x...x.....x...x...x...x...x.....x...x...', top: 'X.o.o.X.o.X.o.X.o.o.X.o.X.o.X.o.X.o.X.o.o.X.o.X.o.', sound: 'tupan', groove: 'straight', src: 'std',
-    etymology: '"Sedi Donka" = "Donka sits." 25/16 = 7/16 + 11/16 + 7/16 (SQQ + QQSQQ + SQQ). Mixed meter masterpiece.',
-    note: '25/16 = mixed meter: 7/16 + 11/16 + 7/16. "SQQ + QQSQQ + SQQ." One of the most complex Balkan dances. Vocal version exists. Contrast part added: the weak eighths between the group starts, so the accents have something to answer; the full steady pulse is still there under Pulse parts.',
+  { id: 'grancharsko', name: 'Grancharsko / Elenino (9/8)', mapLabel: 'Grancharsko', region: 'Bulgaria (Shopluk)', bpm: 135, range: '125–150', steps: 18, beats: [2, 2, 3, 2], family: 'balkan-9',
+    core: 'X.o.X.o.X.o.x.X.o.', coreName: '2+2+3+2',
+    kick: 'x...x...x.....x...', top: 'X.o.X.o.X.o.x.X.o.', sound: 'tupan', groove: 'straight', src: 'std',
+    etymology: 'Bulgarian "granchar" = potter ("potter\'s horo") / "Elenino" = Elena\'s dance. Middle-weighted 9/8 = 2+2+3+2 (QQSQ), contrasting with end-weighted Daychovo (2+2+2+3).',
+    note: '9/8 = 4 beats with the slow beat third (2+2+3+2, QQSQ), shifting the dance sway inside the bar compared to Daychovo (2+2+2+3). Signature Shopluk and Northern Bulgarian circle dance with two-headed tapan and gadulka.',
     topLines: [
-      { name: 'Tupan', pattern: 'x.....x...x...x.....x...x...x...x...x.....x...x...', sound: 'dunun' },
-      { name: 'Voice (call)', pattern: 'x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.', sound: 'voice' },
-      { name: 'Tarambuka / darbuka (tek)', pattern: '..x.x...x...x...x.x...x...x...x...x...x.x...x...x.', sound: 'snare' }
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.X.o.X.o.x.X.o.', sound: 'tupan' },
+      { name: 'Tambura', pattern: 'x.x.x.x.x.x.x.x.x.', sound: 'pluck' },
+      { name: 'Gadulka (fiddle)', pattern: 'x...x...x.....x...', sound: 'bow' }
+    ] },
+
+  { id: 'krivo-sadovsko', name: 'Krivo Sadovsko Horo (13/16)', mapLabel: 'Krivo Sadovsko', region: 'Bulgaria (Thrace)', bpm: 150, range: '140–165', steps: 26, beats: [2, 2, 2, 2, 2, 3], family: 'balkan-13',
+    core: 'X.o.X.o.X.o.X.o.X.o.X.o.x.', coreName: '2+2+2+2+2+3',
+    kick: 'x...x...x...x...x...x.....', top: 'X.o.X.o.X.o.X.o.X.o.X.o.x.', sound: 'tupan', groove: 'straight', src: 'std',
+    etymology: 'Bulgarian "krivo" = crooked/winding + Sadovo (village near Plovdiv, Thrace). 13/16 = 2+2+2+2+2+3 (QQQQQS). Virtuosic Thracian horo.',
+    note: '13/16 = 6 beats (2+2+2+2+2+3): five quick strides and one elongated closing beat. Showpiece Thracian horo from Sadovo propelled by two-headed tapan (kiyak bass + palka switch), gaida, and tambura.',
+    topLines: [
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.X.o.X.o.X.o.X.o.X.o.x.', sound: 'tupan' },
+      { name: 'Tambura (lute)', pattern: 'x.x.x.x.x.x.x.x.x.x.x.x.x.', sound: 'pluck' },
+      { name: 'Gaida (bagpipe)', pattern: 'x...x...x...x...x...x.....', sound: 'wind' }
+    ] },
+
+  { id: 'sedi-donka', name: 'Sedi Donka (25/16)', region: 'Bulgaria', bpm: 120, range: '110–130', steps: 50, beats: [3, 2, 2, 3, 2, 2, 2, 2, 3, 2, 2], family: 'balkan-complex',
+    core: 'X.o.x.X.o.X.o.X.o.x.X.o.X.o.X.o.X.o.X.o.x.X.o.X.o.', coreName: '7+7+11 (3+2+2, 3+2+2, 2+2+3+2+2)',
+    kick: 'x.....x...x...x.....x...x...x...x...x.....x...x...', top: 'X.o.x.X.o.X.o.X.o.x.X.o.X.o.X.o.X.o.X.o.x.X.o.X.o.', sound: 'tupan', groove: 'straight', src: 'std',
+    etymology: '"Sedi Donka" = "Donka sits." 25/16 = 7/16 + 7/16 + 11/16 (SQQ + SQQ + QQSQQ, i.e. 3+2+2, 3+2+2, 2+2+3+2+2). Mixed-meter masterpiece.',
+    note: '25/16 = mixed meter: 7+7+11 (7/16 + 7/16 + 11/16, "SQQ + SQQ + QQSQQ"). One of the most intricate Balkan dances; vocal version exists. Two-headed tapan kiyak marks all 11 asymmetric beat starts while the palka switch threads the offbeats.',
+    topLines: [
+      { name: 'Tapan (kiyak + palka)', pattern: 'X.o.x.X.o.X.o.X.o.x.X.o.X.o.X.o.X.o.X.o.x.X.o.X.o.', sound: 'tupan' },
+      { name: 'Voice (call)', pattern: 'x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.x.', sound: 'voice' }
     ] },
 
   // ── Indian Classical Talas ──
-  { id: 'misra-chapu', name: 'Misra Chapu (7/8)', region: 'South India (Carnatic)', bpm: 80, range: '70–90', steps: 14, family: 'tala-7',
+  { id: 'misra-chapu', name: 'Misra Chapu (7/8)', region: 'South India (Carnatic)', bpm: 80, range: '70–90', steps: 14, beats: [3, 2, 2], family: 'tala-7',
     core: 'X.o.o.X.o.X.o.', coreName: '3+2+2',
     kick: 'x.....x...x...', top: 'X.o.o.X.o.X.o.', sound: 'mridangam', groove: 'straight', src: 'std',
     etymology: 'Sanskrit "misra" = mixed/7 + "chapu" = beat/clap. 7 beats = 3+2+2 (tali-khali-tali). No anga structure — pure clap-wave.',
@@ -775,7 +801,7 @@ RX.RHYTHMS = [
     ] },
 
 
-  { id: 'rupak-tala', name: 'Rupak Tala (7/8)', region: 'North India (Hindustani)', bpm: 80, range: '70–90', steps: 14, family: 'tala-7',
+  { id: 'rupak-tala', name: 'Rupak Tala (7/8)', region: 'North India (Hindustani)', bpm: 80, range: '70–90', steps: 14, beats: [3, 2, 2], family: 'tala-7',
     core: 'X.o.o.X.o.X.o.', coreName: '3+2+2',
     kick: 'x.....x...x...', top: 'X.o.o.X.o.X.o.', sound: 'tabla', groove: 'straight', src: 'std',
     etymology: 'Sanskrit "rupak" = beautiful/form. 7 beats = 3+2+2 (khali-tali-tali). Wave on 1, claps on 4&6. Mughlai/Roopak.',
@@ -798,7 +824,7 @@ RX.RHYTHMS = [
       { name: 'Manjira', pattern: 'x.x.x.x.x.x.', sound: 'metal' }
     ] },
 
-  { id: 'jhaptal', name: 'Jhaptal (10/8)', region: 'North India (Hindustani)', bpm: 100, range: '90–110', steps: 20, family: 'tala-10',
+  { id: 'jhaptal', name: 'Jhaptal (10/8)', region: 'North India (Hindustani)', bpm: 100, range: '90–110', steps: 20, beats: [2, 3, 2, 3], family: 'tala-10',
     core: 'X.o.X.o.o.X.o.X.o.o.', coreName: '2+3+2+3',
     kick: 'x...x.....x...x.....', top: 'X.o.X.o.o.X.o.X.o.o.', sound: 'tabla', groove: 'straight', src: 'std',
     etymology: 'Sanskrit "jhap" = 10 + "tal" = clap. 10 beats = 2+3+2+3. Uneven vibhags. Khayal, tarana. Distinctive swing.',
@@ -844,7 +870,7 @@ RX.RHYTHMS = [
       { name: 'Manjira', pattern: 'x.x.x.x.x.x.', sound: 'metal' }
     ] },
 
-  { id: 'deepchandi', name: 'Deepchandi (14 beats)', region: 'North India (Hindustani)', bpm: 70, range: '60–90', steps: 14, family: 'tala-14',
+  { id: 'deepchandi', name: 'Deepchandi (14 beats)', region: 'North India (Hindustani)', bpm: 70, range: '60–90', steps: 14, beats: [3, 4, 3, 4], family: 'tala-14',
     core: 'X..X...o..X...', coreName: '3+4+3+4 · tali 1, 4, 11 · khali 8',
     kick: 'x..x......x...', top: 'Xx.xxo.oo.xxxx', sound: 'tabla', groove: 'straight', src: 'std',
     etymology: 'Persian/Hindi "dip" = lamp + "chand" = moon: lamp-and-moon, the romantic 14-beat tala. Also "chachar"/"ada chautal" in cousin forms. Thumri, ghazal.',
@@ -866,7 +892,7 @@ RX.RHYTHMS = [
       { name: 'Kanjira', pattern: '..x...x...x...x.', sound: 'snare' }
     ] },
 
-  { id: 'khanda-chapu', name: 'Khanda Chapu (5 beats)', region: 'South India (Carnatic)', bpm: 80, range: '70–100', steps: 10, family: 'tala-5',
+  { id: 'khanda-chapu', name: 'Khanda Chapu (5 beats)', region: 'South India (Carnatic)', bpm: 80, range: '70–100', steps: 10, beats: [2, 3], family: 'tala-5',
     core: 'X...o.....', coreName: '2+3',
     kick: 'x...x.....', top: 'X.x.x.o.x.', sound: 'mridangam', groove: 'straight', src: 'std',
     etymology: 'Sanskrit "khanda" = five. Chapu tala: 5 beats counted 2+3 ("ta-ka ta-ki-ta"), no full anga structure. Light, brisk: tillanas, javalis, folk.',
@@ -1265,7 +1291,7 @@ RX.RHYTHMS = [
       { name: 'Ganzá (shaker)', pattern: 'xxxxxxxxxxxxxxxx', sound: 'shaker' }
     ] },
 
-  { id: 'kalamatianos', name: 'Kalamatianos', region: 'Greece', bpm: 100, range: '90–110', steps: 14, family: 'kalamatianos',
+  { id: 'kalamatianos', name: 'Kalamatianos', region: 'Greece', bpm: 100, range: '90–110', steps: 14, beats: [3, 2, 2], family: 'kalamatianos',
     core: 'X.o.o.X.o.X.o.', coreName: '3+2+2',
     kick: 'x.....x...x...', top: 'X.o.o.X.o.X.o.', sound: 'darbuka', groove: 'straight', src: 'std',
     etymology: 'Greek "Kalamatianos" = from Kalamata (Peloponnese). 7/8 = 3+2+2 (SQQ). Pan-Hellenic circle dance. Syrtos family.',

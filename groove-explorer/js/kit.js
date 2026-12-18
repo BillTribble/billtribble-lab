@@ -9,6 +9,8 @@ window.RX = window.RX || {};
 (function () {
   // Darbuka: one player's doumbek (Freesound, gregstullsoundlab) — doum on accents, tek on hits, ka on ghosts.
   const DOUM_TEK = ['doumbek-doum', 'doumbek-tek', 'doumbek-ka'];
+  // Two-headed Bulgarian tapan/tupan: curved beater (kiyak) low boom on accents, thin switch (palka) dry high hit on x, crisp tap on ghosts.
+  const TAPAN = ['bdconcert', 'djembe-hi', 'djembe-tick'];
   const BIG_DRUM = 'bdconcert';
 
   RX.SAMPLE_KIT = {
@@ -33,7 +35,7 @@ window.RX = window.RX || {};
       dunun: ['sangban-open', 'sangban-open', 'sangban'],
       dununba: 'dununba', kenkeni: 'kenkeni',
       surdo: 'alfaia', zabumba: 'alfaia', alfaia: 'alfaia-hit',
-      tupan: BIG_DRUM, amashako: BIG_DRUM,
+      tupan: TAPAN, amashako: BIG_DRUM,
       tambora: 'tomlo',
 
       // Goblet and hand drums
@@ -124,7 +126,8 @@ window.RX = window.RX || {};
       [/djembe/i, 'djembe'],
       [/alfaia/i, 'alfaia'],
       [/surdo|zabumba|tant[aã]/i, 'surdo'],
-      [/tupan|\btabl\b|tambora|msondo|ganga|karyenda|kbandu|empunya|bass \(thunder\)/i, 'bigstick'],
+      [/tupan|tapan/i, 'tupan'],
+      [/dhol\s*bass|dholak|\btabl\b|tambora|msondo|ganga|karyenda|kbandu|empunya|bass \(thunder\)/i, 'bigstick'],
       [/caixa/i, 'caixa'],
       [/caja\b/i, 'caja'],
       [/foot stomp/i, 'kick'],

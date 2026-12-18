@@ -86,5 +86,58 @@ window.RX = window.RX || {};
     return { pattern: top, name: null, from: shaped(top) ? 'top' : 'pulse' };
   };
 
+  /**
+   * True beat-start indices and asymmetric beat-group spans for a lane.
+   * Standard 4/4 & 12/8 meters (and 4/4 locked kick lanes where grid !== r.steps) keep exact `grid / 4`.
+   * Odd/asymmetric meters with `r.beats` (e.g. [2, 2, 3], [2, 2, 3, 2, 2], [3, 4, 3, 4]) scale to `grid`
+   * so every Quick (2) / Slow (3) beat start is shaded and separated cleanly.
+   */
+  RX.beatGroups = function (r, grid, shown) {
+    const n = shown || grid;
+    const starts = new Set();
+    if (r && Array.isArray(r.beats) && r.beats.length && grid === r.steps) {
+      const sum = r.beats.reduce((a, b) => a + b, 0);
+      if (sum > 0 && grid % sum === 0) {
+        const scale = grid / sum;
+        const fullGroups = r.beats.map((b) => b * scale);
+        const groups = [], labels = [];
+        let acc = 0;
+        for (let k = 0; k < fullGroups.length && acc < n; k++) {
+          starts.add(acc);
+          const span = Math.min(fullGroups[k], n - acc);
+          groups.push(span);
+          labels.push(r.beats[k]);
+          acc += fullGroups[k];
+        }
+        const asym = new Set(r.beats).size > 1 || grid % 4 !== 0;
+        return { starts, groups: asym && acc === n ? groups : null, labels: asym && acc === n ? labels : null, asymmetric: asym };
+      }
+    }
+    const step = grid / 4;
+    for (let i = 0; i < n; i++) {
+      if (i % step === 0) starts.add(i);
+    }
+    return { starts, groups: null, labels: null, asymmetric: false };
+  };
+
+  /**
+   * Beat duration of one step for a rhythm.
+   * Standard 4/4 (16), 12/8 (12), 2/4 (8) and 4-step lanes keep exact `4 / steps`.
+   * Odd meters use a consistent unit-subdivision clock: 0.5 beats/step when 1 step = 1 beat unit
+   * (e.g. 10/8 Samai Thaqil, 14-beat Deepchandi), or 0.25 beats/step when 2 steps = 1 unit
+   * (Balkan 5/16..25/16, Turkish 7/8..9/8, Indian 7/8..10/8) so switching across odd meters
+   * and 4/4 in Set BPM mode keeps an identical 8th/16th subdivision pulse.
+   */
+  RX.stepBeats = function (r) {
+    if (!r || !r.steps) return 0.25;
+    const s = r.steps;
+    if (s === 16 || s === 12 || s === 8 || s === 4) return 4 / s;
+    if (Array.isArray(r.beats) && r.beats.length) {
+      const sum = r.beats.reduce((a, b) => a + b, 0);
+      if (sum === s) return 0.5;
+    }
+    return 0.25;
+  };
+
   RX.shape = { fit, flat, skeleton, onsets, count, union, contains, intervals, isPulse, isFiller, necklace };
 })();
