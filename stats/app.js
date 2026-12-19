@@ -4294,6 +4294,35 @@
       );
     }
 
+    var platClicksScopeEl = document.getElementById("sangha-platform-clicks-scope-label");
+    var platClicksListEl = document.getElementById("sangha-platform-clicks-list");
+    if (platClicksScopeEl) {
+      platClicksScopeEl.textContent = isWindowScope ? winInfo.label : "All time";
+    }
+    var platClickCounts = isWindowScope
+      ? ((payload && payload.window_platform_clicks) || (payload && payload.platform_clicks) || {})
+      : ((payload && payload.platform_clicks) || {});
+    var platClickItems = SANGHA_PLATFORM_META
+      .filter(function (m) { return m.key !== "unspecified"; })
+      .map(function (m) {
+        return { label: m.label, icon: m.icon, count: Math.max(0, Number(platClickCounts[m.key] || 0)) };
+      })
+      .filter(function (x) { return x.count > 0; })
+      .sort(function (a, b) { return b.count - a.count; });
+    var platClickTotal = platClickCounts.total != null
+      ? Math.max(0, Number(platClickCounts.total || 0))
+      : platClickItems.reduce(function (acc, x) { return acc + x.count; }, 0);
+    if (platClicksListEl) {
+      renderBreakdownRows(
+        platClicksListEl,
+        platClickItems,
+        platClickTotal,
+        isWindowScope
+          ? "No platform clicks in " + winInfo.label.toLowerCase() + "."
+          : "No platform clicks recorded yet."
+      );
+    }
+
     var activeSignups = getFilteredSanghaSignups(payload);
     var isAuthed = Boolean(payload && payload.authenticated && session);
 
