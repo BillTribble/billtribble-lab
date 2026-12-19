@@ -64,17 +64,22 @@
   var SKIPGC_STORAGE_KEY = "skipgc";
 
   var PROJECT_DIRECTORY = {
-    "/music-map": { name: "Music Map", url: "https://billtribble.github.io/music-map/" },
-    "/groove-explorer": { name: "Groove Explorer", url: "https://billtribble.github.io/groove-explorer/" },
-    "/sangha-looper": { name: "Sangha-Looper", url: "https://billtribble.github.io/Sangha-Looper/" },
-    "/crystal-transformer": { name: "Crystal Transformer", url: "https://billtribble.github.io/crystal-transformer/" },
-    "/lifesim": { name: "LifeSim", url: "https://billtribble.github.io/LifeSim/" },
-    "/hybridizer": { name: "Hybridizer", url: "https://billtribble.github.io/hybridizer/" },
-    "/enso-soundscapes": { name: "Enso-Soundscapes", url: "https://billtribble.github.io/Enso-Soundscapes/" },
-    "/prismata-ui": { name: "Prismata-UI", url: "https://billtribble.github.io/Prismata-UI/" },
-    "/film-lab": { name: "Film Lab", url: "https://billtribble.github.io/film-lab/" },
-    "/sprig": { name: "Sprig", url: "https://billtribble.github.io/sprig/" },
-    "/design": { name: "Design", url: "https://billtribble.github.io/design/" }
+    "/music-map": { name: "Music Map", url: "https://musicmap.btribble.com/" },
+    "/groove-explorer": { name: "Groove Explorer", url: "https://lab.btribble.com/groove-explorer/" },
+    "/sangha-looper": { name: "Sangha-Looper", url: "https://sangha.btribble.com/" },
+    "/crystal-transformer": { name: "Crystal Transformer", url: "https://crystal-transformer.btribble.com/" },
+    "/crystals": { name: "Crystals", url: "https://crystals.btribble.com/" },
+    "/lifesim": { name: "LifeSim", url: "https://lifesim.btribble.com/" },
+    "/hybridizer": { name: "Hybridizer", url: "https://lab.btribble.com/hybridizer/" },
+    "/enso-soundscapes": { name: "Enso-Soundscapes", url: "https://enso.btribble.com/" },
+    "/prismata-ui": { name: "Prismata-UI", url: "https://prismata.btribble.com/" },
+    "/film-lab": { name: "Film Lab", url: "https://filmlab.btribble.com/" },
+    "/psychedelic-explorer": { name: "Psychedelic Explorer", url: "https://psychedelic.btribble.com/" },
+    "/ai-impact": { name: "AI Impact", url: "https://ai-impact.btribble.com/" },
+    "/mac-signing-guide": { name: "Mac Signing Guide", url: "https://macsigning.btribble.com/" },
+    "/music-style-studio": { name: "Music Style Studio", url: "https://stylestudio.btribble.com/" },
+    "/sprig": { name: "Sprig", url: "https://lab.btribble.com/sprig/" },
+    "/design": { name: "Design", url: "https://www.billtribble.com/design.html" }
   };
 
   var SIZE_LABELS = {
@@ -2369,7 +2374,7 @@
         topMetaText.textContent = bits.join(" · ");
       }
       if (topLinkEl) {
-        topLinkEl.href = topTrack.url || ("https://billtribble.github.io/music-map/?track=" + encodeURIComponent(topTrack.track_id));
+        topLinkEl.href = topTrack.url || ("https://musicmap.btribble.com/?track=" + encodeURIComponent(topTrack.track_id));
         topLinkEl.hidden = false;
       }
     } else {
@@ -2789,8 +2794,8 @@
     if (typeof window !== "undefined" && typeof window.BTMM_STATS_DATA_JS_URL === "string" && window.BTMM_STATS_DATA_JS_URL.trim()) {
       candidateUrls.push(window.BTMM_STATS_DATA_JS_URL.trim());
     }
+    candidateUrls.push("https://musicmap.btribble.com/js/data.js");
     candidateUrls.push("/music-map/js/data.js");
-    candidateUrls.push("https://billtribble.github.io/music-map/js/data.js");
 
     catalogGeometryPromise = (async function () {
       for (var i = 0; i < candidateUrls.length; i++) {
@@ -2959,7 +2964,7 @@
       }
     }
 
-    openEl.href = (st && st.url) || ("https://billtribble.github.io/music-map/?track=" + encodeURIComponent(n.id));
+    openEl.href = (st && st.url) || ("https://musicmap.btribble.com/?track=" + encodeURIComponent(n.id));
     openEl.hidden = false;
   }
 
@@ -3759,7 +3764,7 @@
       filteredTracks.slice(0, 10).forEach(function (t, idx) {
         var row = document.createElement("a");
         row.className = "hotlist-track-row";
-        row.href = t.url || ("https://billtribble.github.io/music-map/?track=" + encodeURIComponent(t.track_id));
+        row.href = t.url || ("https://musicmap.btribble.com/?track=" + encodeURIComponent(t.track_id));
         row.target = "_blank";
         row.rel = "noopener noreferrer";
 
@@ -3892,7 +3897,7 @@
       filteredRecent.slice(0, 8).forEach(function (ev) {
         var erow = document.createElement("a");
         erow.className = "hotlist-event-row";
-        erow.href = ev.url || ("https://billtribble.github.io/music-map/?track=" + encodeURIComponent(ev.track_id));
+        erow.href = ev.url || ("https://musicmap.btribble.com/?track=" + encodeURIComponent(ev.track_id));
         erow.target = "_blank";
         erow.rel = "noopener noreferrer";
 
@@ -6590,7 +6595,7 @@
           paintPopularityCanvas();
           return;
         }
-        var targetUrl = (hit.stat && hit.stat.url) || ("https://billtribble.github.io/music-map/?track=" + encodeURIComponent(hit.node.id));
+        var targetUrl = (hit.stat && hit.stat.url) || ("https://musicmap.btribble.com/?track=" + encodeURIComponent(hit.node.id));
         window.open(targetUrl, "_blank", "noopener,noreferrer");
       });
     }

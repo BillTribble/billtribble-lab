@@ -2,83 +2,83 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
-    <loc>https://billtribble.github.io/</loc>
+    <loc>https://lab.btribble.com/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/og-preview.png</image:loc>
+      <image:loc>https://lab.btribble.com/og-preview.png</image:loc>
       <image:title>Bill Tribble — GitHub Projects</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/groove-explorer/</loc>
+    <loc>https://lab.btribble.com/groove-explorer/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/groove-explorer/og-preview.png</image:loc>
+      <image:loc>https://lab.btribble.com/groove-explorer/og-preview.png</image:loc>
       <image:title>Groove Explorer — 135 Rhythms from Around the World</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/Sangha-Looper/</loc>
+    <loc>https://sangha.btribble.com/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/Sangha-Looper/og-preview.png</image:loc>
+      <image:loc>https://sangha.btribble.com/og-preview.png</image:loc>
       <image:title>Sangha Looper — Multiplayer Looping Workstation</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/crystal-transformer/</loc>
+    <loc>https://crystal-transformer.btribble.com/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/crystal-transformer/og-preview.png</image:loc>
+      <image:loc>https://crystal-transformer.btribble.com/og-preview.png</image:loc>
       <image:title>Crystal Transformer</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/LifeSim/</loc>
+    <loc>https://lifesim.btribble.com/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/LifeSim/og-preview.png</image:loc>
+      <image:loc>https://lifesim.btribble.com/og-preview.png</image:loc>
       <image:title>LifeSim — Interactive 3D Ecosystem Simulation</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/hybridizer/</loc>
+    <loc>https://lab.btribble.com/hybridizer/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/hybridizer/og-preview.png</image:loc>
+      <image:loc>https://lab.btribble.com/hybridizer/og-preview.png</image:loc>
       <image:title>Hybridizer — Botanical Hybridization Study</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/Enso-Soundscapes/</loc>
+    <loc>https://enso.btribble.com/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/Enso-Soundscapes/og-preview.png</image:loc>
+      <image:loc>https://enso.btribble.com/og-preview.png</image:loc>
       <image:title>Enso Soundscapes</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/Prismata-UI/</loc>
+    <loc>https://prismata.btribble.com/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/Prismata-UI/og-preview.png</image:loc>
+      <image:loc>https://prismata.btribble.com/og-preview.png</image:loc>
       <image:title>Prismata remix | AI Art Gallery</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/film-lab/</loc>
+    <loc>https://filmlab.btribble.com/</loc>
     <lastmod>2026-11-17</lastmod>
     <image:image>
-      <image:loc>https://billtribble.github.io/film-lab/og-preview.png</image:loc>
+      <image:loc>https://filmlab.btribble.com/og-preview.png</image:loc>
       <image:title>Film Lab — Slide-Film Look, Scanned Grain &amp; Light Leaks</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://billtribble.github.io/ai-impact/</loc>
+    <loc>https://ai-impact.btribble.com/</loc>
     <lastmod>2026-12-09</lastmod>
   </url>
   <url>
-    <loc>https://billtribble.github.io/psychedelic-explorer/</loc>
+    <loc>https://psychedelic.btribble.com/</loc>
     <lastmod>2026-12-13</lastmod>
   </url>
 </urlset>

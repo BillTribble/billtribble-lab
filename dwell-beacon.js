@@ -93,7 +93,9 @@
     var host = String(loc.hostname || "").toLowerCase().replace(/^www\./, "");
     if (host === "billtribble.com") return "billtribble.com";
     if (host === "awake-in.com") return "awake-in.com";
-    return "billtribble.github.io";
+    if (host === "btribble.com" || host.endsWith(".btribble.com")) return host;
+    if (host === "lab.btribble.com" || host.endsWith(".billtribble.com")) return host;
+    return "lab.btribble.com";
   }
 
   function isOwnerBrowser() {

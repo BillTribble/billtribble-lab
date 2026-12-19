@@ -1,6 +1,6 @@
 /music-map/* https://musicmap.btribble.com/:splat 301
 /music-map https://musicmap.btribble.com/ 301
-/Sangha-Looper/appcast.xml https://releases.billtribble.com/appcast.xml 301
+/Sangha-Looper/appcast.xml https://releases.btribble.com/appcast.xml 301
 /Sangha-Looper/* https://sangha.btribble.com/:splat 301
 /Sangha-Looper https://sangha.btribble.com/ 301
 /psychedelic-explorer/* https://psychedelic.btribble.com/:splat 301
@@ -23,3 +23,5 @@
 /mac-signing-guide https://macsigning.btribble.com/ 301
 /music-style-studio/* https://stylestudio.btribble.com/:splat 301
 /music-style-studio https://stylestudio.btribble.com/ 301
+/Hybridizer/* /hybridizer/:splat 301
+/Hybridizer /hybridizer/ 301
