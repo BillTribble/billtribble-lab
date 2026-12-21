@@ -191,24 +191,18 @@
         </div>
 
         <div class="controls-bar" id="controls-bar">
-          <nav class="m3-pill-tabs" id="site-switcher-tabs" role="tablist" aria-label="Site switcher">
-            <button type="button" class="m3-pill-tab active" role="tab" aria-selected="true" data-site="all">
-              <span class="material-symbols-outlined tab-icon" aria-hidden="true">language</span>
-              <span>All sites</span>
-            </button>
-            <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-site="billtribble">
-              <span class="material-symbols-outlined tab-icon" aria-hidden="true">science</span>
-              <span>lab.btribble.com</span>
-            </button>
-            <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-site="billtribble-com">
-              <span class="material-symbols-outlined tab-icon" aria-hidden="true">public</span>
-              <span>billtribble.com</span>
-            </button>
-            <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-site="awake-in">
-              <span class="material-symbols-outlined tab-icon" aria-hidden="true">auto_awesome</span>
-              <span>awake-in.com</span>
-            </button>
-          </nav>
+          <div class="site-switcher-wrap" id="site-switcher-wrap">
+            <span class="material-symbols-outlined site-switcher-icon" aria-hidden="true">filter_list</span>
+            <select class="m3-select site-switcher-select" id="site-switcher-select" aria-label="Filter by app or site">
+              <option value="all" selected>All apps &amp; sites</option>
+              <optgroup label="Sites">
+                <option value="billtribble">lab.btribble.com (all Lab &amp; apps)</option>
+                <option value="billtribble-com">billtribble.com</option>
+                <option value="awake-in">awake-in.com</option>
+              </optgroup>
+              <optgroup label="Apps" id="site-switcher-apps-group"></optgroup>
+            </select>
+          </div>
 
           <nav class="m3-pill-tabs m3-connected-tabs desktop-range-tabs" role="tablist" aria-label="Date range">
             <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-range="today">Today</button>

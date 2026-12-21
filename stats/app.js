@@ -82,6 +82,83 @@
     "/design": { name: "Design", url: "https://www.billtribble.com/design.html" }
   };
 
+  function isAppScope(siteKey) {
+    return typeof siteKey === "string" && siteKey.indexOf("app:") === 0;
+  }
+
+  function getAppScopePrefix(siteKey) {
+    return isAppScope(siteKey) ? siteKey.slice(4) : "";
+  }
+
+  function getScopeLabel(siteKey) {
+    if (!siteKey || siteKey === "all") return "All apps & sites";
+    if (isAppScope(siteKey)) {
+      var prefix = getAppScopePrefix(siteKey).toLowerCase();
+      return (PROJECT_DIRECTORY[prefix] && PROJECT_DIRECTORY[prefix].name) || prefix;
+    }
+    var found = session && session.sites && session.sites.find(function (s) { return s.code === siteKey; });
+    return (found && found.domain) || siteKey;
+  }
+
+  function populateSiteSwitcherApps() {
+    var group = document.getElementById("site-switcher-apps-group");
+    if (!group) return;
+    clearChildren(group);
+    Object.keys(PROJECT_DIRECTORY)
+      .filter(function (pathKey) { return pathKey !== "/design"; })
+      .map(function (pathKey) { return { key: pathKey, name: PROJECT_DIRECTORY[pathKey].name }; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name); })
+      .forEach(function (entry) {
+        var opt = document.createElement("option");
+        opt.value = "app:" + entry.key;
+        opt.textContent = entry.name;
+        group.appendChild(opt);
+      });
+  }
+
+  function filterMergedForApp(merged, siteKey) {
+    if (!merged || !isAppScope(siteKey)) return merged;
+    var prefix = getAppScopePrefix(siteKey).toLowerCase();
+    var matchedPages = (merged.pages || []).filter(function (p) {
+      var np = normalizePath(p && p.pathDisplay).toLowerCase();
+      return np === prefix || np.indexOf(prefix + "/") === 0;
+    });
+    var dayMap = {};
+    (merged.days || []).forEach(function (d) {
+      dayMap[d.day] = { day: d.day, daily: 0, hourly: new Array(24).fill(0) };
+    });
+    var pagesSum = 0;
+    matchedPages.forEach(function (p) {
+      pagesSum += Number(p.count || 0);
+      (p.daySlices || []).forEach(function (s) {
+        if (!dayMap[s.day]) {
+          dayMap[s.day] = { day: s.day, daily: 0, hourly: new Array(24).fill(0) };
+        }
+        dayMap[s.day].daily += Number(s.daily || 0);
+        var hr = s.hourly || [];
+        for (var i = 0; i < 24; i++) {
+          dayMap[s.day].hourly[i] += Number(hr[i] || 0);
+        }
+      });
+    });
+    var sortedDays = Object.keys(dayMap).sort().map(function (k) { return dayMap[k]; });
+    var daysSum = sortedDays.reduce(function (sum, d) { return sum + d.daily; }, 0);
+    var totalViews = Math.max(pagesSum, daysSum);
+    return {
+      win: merged.win,
+      totalViews: totalViews,
+      siteTotals: [{ site: { code: siteKey, domain: getScopeLabel(siteKey) }, count: totalViews }],
+      days: sortedDays,
+      pages: matchedPages,
+      referrers: merged.referrers || [],
+      browsers: merged.browsers || [],
+      systems: merged.systems || [],
+      locations: merged.locations || [],
+      sizes: merged.sizes || [],
+      fetchedAt: merged.fetchedAt
+    };
+  }
+
   var SIZE_LABELS = {
     phone: { label: "Phone", sub: "Up to 600px", icon: "smartphone" },
     tablet: { label: "Tablet", sub: "600px to 1024px", icon: "tablet_mac" },
@@ -840,9 +917,16 @@
 
   function resolveTargetSites(siteKey) {
     if (!session || !Array.isArray(session.sites)) return [];
-    return siteKey === "all"
-      ? session.sites
-      : session.sites.filter(function (s) { return s.code === siteKey; });
+    if (siteKey === "all") return session.sites;
+    if (siteKey === "app:/music-map") {
+      return session.sites.filter(function (s) {
+        return s.code === "billtribble" || s.code === "billtribble-com";
+      });
+    }
+    if (isAppScope(siteKey)) {
+      return session.sites.filter(function (s) { return s.code === "billtribble"; });
+    }
+    return session.sites.filter(function (s) { return s.code === siteKey; });
   }
 
   function getCachedGcMergedSync(siteKey, rangeKey) {
@@ -864,14 +948,14 @@
         bundles.push(b);
       }
       if (bundles) {
-        var mergedLive = mergeBundles(bundles, win);
+        var mergedLive = filterMergedForApp(mergeBundles(bundles, win), siteKey);
         viewCache.gcMerged[mergedKey] = { data: mergedLive, fetchedAt: mergedLive.fetchedAt };
         return mergedLive;
       }
     }
     if (state.liveBlocked && decryptedSnapshotCache) {
       try {
-        var mergedSnap = buildMergedFromSnapshotObj(decryptedSnapshotCache, targetSites, rangeKey, win);
+        var mergedSnap = filterMergedForApp(buildMergedFromSnapshotObj(decryptedSnapshotCache, targetSites, rangeKey, win), siteKey);
         viewCache.gcMerged[mergedKey] = { data: mergedSnap, fetchedAt: mergedSnap.fetchedAt };
         return mergedSnap;
       } catch (_) {}
@@ -894,21 +978,24 @@
 
     var p = (async function () {
       if (state.liveBlocked && !forceRefresh) {
-        var snapMerged = await loadMergedFromSnapshot(targetSites, win, false, rangeKey);
+        var snapMerged = filterMergedForApp(await loadMergedFromSnapshot(targetSites, win, false, rangeKey), siteKey);
         if (reqEpoch === cacheEpoch) {
           viewCache.gcMerged[mergedKey] = { data: snapMerged, fetchedAt: snapMerged.fetchedAt || new Date() };
         }
         return snapMerged;
       }
       try {
-        var liveMerged = await fetchSitesTwoPhase(
+        var wrappedTotalsReady = onTotalsReady
+          ? function (partial) { onTotalsReady(filterMergedForApp(partial, siteKey)); }
+          : undefined;
+        var liveMerged = filterMergedForApp(await fetchSitesTwoPhase(
           targetSites,
           win,
           session.token,
           Boolean(forceRefresh),
-          onTotalsReady,
+          wrappedTotalsReady,
           rangeKey
-        );
+        ), siteKey);
         if (reqEpoch === cacheEpoch) {
           viewCache.gcMerged[mergedKey] = { data: liveMerged, fetchedAt: liveMerged.fetchedAt || new Date() };
         }
@@ -920,7 +1007,7 @@
         if (liveErr && liveErr.isNetworkBlocked) {
           state.liveBlocked = true;
         }
-        var fallbackMerged = await loadMergedFromSnapshot(targetSites, win, Boolean(forceRefresh), rangeKey);
+        var fallbackMerged = filterMergedForApp(await loadMergedFromSnapshot(targetSites, win, Boolean(forceRefresh), rangeKey), siteKey);
         if (reqEpoch === cacheEpoch) {
           viewCache.gcMerged[mergedKey] = { data: fallbackMerged, fetchedAt: fallbackMerged.fetchedAt || new Date() };
         }
@@ -1928,9 +2015,7 @@
     }
 
     // Subtitle & Trend timezone label (browser-local timezone)
-    var scopeLabel = state.site === "all"
-      ? "All 3 properties"
-      : (session.sites.find(function (s) { return s.code === state.site; }) || { domain: state.site }).domain;
+    var scopeLabel = getScopeLabel(state.site);
     var subEl = document.getElementById("active-scope-subtitle");
     if (subEl) {
       clearChildren(subEl);
@@ -2410,8 +2495,8 @@
     var controlsBar = document.getElementById("controls-bar");
     if (controlsBar) controlsBar.classList.toggle("is-owner-mode", isOwnerMode);
 
-    var siteTabs = document.getElementById("site-switcher-tabs");
-    if (siteTabs) siteTabs.hidden = isOwnerMode;
+    var siteWrap = document.getElementById("site-switcher-wrap");
+    if (siteWrap) siteWrap.hidden = isOwnerMode;
 
     var trendBento = document.getElementById("visitor-bento-trend");
     if (trendBento) trendBento.hidden = isOwnerMode;
@@ -2466,9 +2551,7 @@
       }
     } else {
       var winVis = computeRangeWindow(state.range);
-      var scopeVis = state.site === "all"
-        ? "All 3 properties"
-        : ((session && session.sites && session.sites.find(function (s) { return s.code === state.site; })) || { domain: state.site }).domain;
+      var scopeVis = getScopeLabel(state.site);
       var subVis = document.getElementById("active-scope-subtitle");
       if (subVis) {
         subVis.textContent = scopeVis + " · " + winVis.label + " · " + formatLocalZoneSubtitle(new Date());
@@ -2517,8 +2600,9 @@
       return null;
     }
 
-    var nextShowsMusicMap = nextAud === "owner" || state.site !== "awake-in";
-    var nextShowsSangha = nextAud === "owner" || state.site === "all" || state.site === "billtribble";
+    var nextShowsMusicMap = nextAud === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "billtribble-com" || state.site === "app:/music-map";
+    var nextShowsSangha = nextAud === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/sangha-looper";
+    var nextShowsGe = nextAud === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/groove-explorer";
     var candidates = [document.getElementById("dwell-buckets-card")];
     if (nextShowsMusicMap) {
       candidates.push(popCard);
@@ -2526,6 +2610,8 @@
     }
     if (nextShowsSangha) {
       candidates.push(document.getElementById("sangha-waitlist-card"));
+    }
+    if (nextShowsGe) {
       candidates.push(document.getElementById("ge-waitlist-card"));
     }
 
@@ -2587,7 +2673,7 @@
   }
 
   function syncMusicMapCardsVisibility() {
-    var show = state.audience === "owner" || state.site !== "awake-in";
+    var show = state.audience === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "billtribble-com" || state.site === "app:/music-map";
     var popCard = document.getElementById("music-map-popularity-card");
     var hotCard = document.getElementById("music-map-hotlist-card");
     if (popCard) popCard.hidden = !show;
@@ -2597,11 +2683,12 @@
   }
 
   function syncSanghaWaitlistVisibility() {
-    var showSangha = state.audience === "owner" || state.site === "all" || state.site === "billtribble";
+    var showSangha = state.audience === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/sangha-looper";
     var card = document.getElementById("sangha-waitlist-card");
     if (card) card.hidden = !showSangha;
+    var showGe = state.audience === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/groove-explorer";
     var geCard = document.getElementById("ge-waitlist-card");
-    if (geCard) geCard.hidden = !showSangha;
+    if (geCard) geCard.hidden = !showGe;
     syncSanghaScopeButtons();
     syncGeScopeButtons();
     return showSangha;
@@ -5320,13 +5407,59 @@
       visitsLabelEl.textContent = state.audience === "owner" ? "Owner visits" : "Tracked visits";
     }
 
-    var filterDomain = state.audience === "visitors" ? mapSiteFilterToDomain(state.site) : null;
+    var isAppFilter = state.audience === "visitors" && isAppScope(state.site);
+    var filterDomain = (state.audience === "visitors" && !isAppFilter) ? mapSiteFilterToDomain(state.site) : null;
     var activeSummary = (payload && payload.summary) || {};
     var activeBuckets = (payload && payload.buckets) || {};
     var rawPages = (payload && Array.isArray(payload.by_page)) ? payload.by_page : [];
     var filteredPages = rawPages;
 
-    if (filterDomain) {
+    if (isAppFilter) {
+      var appPrefix = getAppScopePrefix(state.site).toLowerCase();
+      filteredPages = rawPages.filter(function (p) {
+        if (!p) return false;
+        var pp = normalizePath(p.page_path).toLowerCase();
+        return pp === appPrefix || pp.indexOf(appPrefix + "/") === 0;
+      });
+      var aggVisits = 0;
+      var aggBeacon = 0;
+      var aggBackfill = 0;
+      var aggDwellSec = 0;
+      var aggMedianWeighted = 0;
+      var aggBounceWeighted = 0;
+      var aggEngagedWeighted = 0;
+      var aggBuckets = { bounce_lt_5s: 0, short_5_30s: 0, engaged_30_120s: 0, deep_120s_plus: 0 };
+      filteredPages.forEach(function (p) {
+        var v = Number(p.total_visits || 0);
+        aggVisits += v;
+        aggBeacon += Number(p.beacon_visits || 0);
+        aggBackfill += Number(p.backfilled_visits || 0);
+        aggDwellSec += Number(p.total_dwell_sec || (Number(p.avg_dwell_sec || 0) * v));
+        aggMedianWeighted += Number(p.median_dwell_sec || 0) * v;
+        aggBounceWeighted += Number(p.bounce_rate_pct || 0) * v;
+        aggEngagedWeighted += Number(p.engaged_30s_plus_pct || 0) * v;
+        var pb = p.buckets || {};
+        aggBuckets.bounce_lt_5s += Number(pb.bounce_lt_5s || 0);
+        aggBuckets.short_5_30s += Number(pb.short_5_30s || 0);
+        aggBuckets.engaged_30_120s += Number(pb.engaged_30_120s || 0);
+        aggBuckets.deep_120s_plus += Number(pb.deep_120s_plus || 0);
+      });
+      activeBuckets = aggBuckets;
+      activeSummary = aggVisits > 0
+        ? {
+            total_visits: aggVisits,
+            beacon_visits: aggBeacon,
+            backfilled_visits: aggBackfill,
+            total_dwell_sec: aggDwellSec,
+            avg_dwell_sec: aggDwellSec / aggVisits,
+            median_dwell_sec: filteredPages.length === 1
+              ? Number(filteredPages[0].median_dwell_sec || 0)
+              : (aggMedianWeighted / aggVisits),
+            bounce_rate_pct: aggBounceWeighted / aggVisits,
+            engaged_30s_plus_pct: aggEngagedWeighted / aggVisits
+          }
+        : { total_visits: 0, median_dwell_sec: 0, avg_dwell_sec: 0, engaged_30s_plus_pct: 0, bounce_rate_pct: 0 };
+    } else if (filterDomain) {
       var siteEntry = payload && payload.by_site && payload.by_site[filterDomain];
       if (siteEntry) {
         activeSummary = siteEntry;
@@ -6199,20 +6332,18 @@
       });
     }
 
-    // Site switcher morphing tabs
-    document.querySelectorAll("[data-site]").forEach(function (tab) {
-      tab.addEventListener("click", function () {
-        var nextSite = tab.getAttribute("data-site");
-        if (!nextSite || nextSite === state.site) return;
+    // App & site switcher dropdown (default: All apps & sites)
+    populateSiteSwitcherApps();
+    var siteSwitcherSelect = document.getElementById("site-switcher-select");
+    if (siteSwitcherSelect) {
+      siteSwitcherSelect.value = state.site || "all";
+      siteSwitcherSelect.addEventListener("change", function () {
+        var nextSite = siteSwitcherSelect.value || "all";
+        if (nextSite === state.site) return;
         state.site = nextSite;
-        document.querySelectorAll("[data-site]").forEach(function (t) {
-          var active = t === tab;
-          t.classList.toggle("active", active);
-          t.setAttribute("aria-selected", active ? "true" : "false");
-        });
         loadAnalytics(false);
       });
-    });
+    }
 
     // Date range morphing tabs (desktop) + mobile select sync
     var mobileRangeSelect = document.getElementById("mobile-range-select");
