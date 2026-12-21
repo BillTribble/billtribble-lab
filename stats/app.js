@@ -267,6 +267,19 @@
     return btoa(bin);
   }
 
+  function normalizeSites(sites) {
+    if (!Array.isArray(sites)) return [];
+    return sites.map(function (site) {
+      if (site && site.code === "billtribble") {
+        return Object.assign({}, site, {
+          domain: "lab.btribble.com",
+          label: "lab.btribble.com"
+        });
+      }
+      return site;
+    });
+  }
+
   async function unlockVault(emailInput, passwordInput) {
     if (!window.crypto || !window.crypto.subtle) {
       throw new Error("WebCrypto API requires a secure HTTPS or localhost context.");
@@ -311,6 +324,7 @@
       throw new Error("Email mismatch.");
     }
 
+    parsed.sites = normalizeSites(parsed.sites);
     var rawKeyBuf = await window.crypto.subtle.exportKey("raw", aesKey);
     parsed.snapshotKey = bytesToBase64(new Uint8Array(rawKeyBuf));
     return parsed;
@@ -942,7 +956,7 @@
   function resolvePageMeta(hit, siteObj) {
     var cleanPath = normalizePath(hit.path);
     var lower = cleanPath.toLowerCase();
-    if ( siteObj.code === "billtribble" && PROJECT_DIRECTORY[lower]) {
+    if ((siteObj.code === "billtribble" || (siteObj.code === "billtribble-com" && lower === "/music-map")) && PROJECT_DIRECTORY[lower]) {
       return {
         name: PROJECT_DIRECTORY[lower].name,
         url: PROJECT_DIRECTORY[lower].url,
@@ -952,7 +966,7 @@
     }
     if (cleanPath === "/") {
       var homeTitle = siteObj.code === "billtribble"
-        ? "GitHub projects home"
+        ? "Lab home"
         : siteObj.domain + " home";
       return {
         name: homeTitle,
@@ -6840,6 +6854,7 @@
       if (saved) {
         var parsed = JSON.parse(saved);
         if (parsed && (parsed.v === 1 || parsed.v === 2) && parsed.token && Array.isArray(parsed.sites)) {
+          parsed.sites = normalizeSites(parsed.sites);
           enterSignedInState(parsed);
           document.documentElement.dataset.bootReady = "1";
           return;

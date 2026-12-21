@@ -24,7 +24,7 @@ import urllib.request
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 SITES = [
-    {"code": "billtribble", "domain": "billtribble.github.io", "label": "billtribble.github.io"},
+    {"code": "billtribble", "domain": "lab.btribble.com", "label": "lab.btribble.com"},
     {"code": "billtribble-com", "domain": "billtribble.com", "label": "billtribble.com"},
     {"code": "awake-in", "domain": "awake-in.com", "label": "awake-in.com"},
 ]
