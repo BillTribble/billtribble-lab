@@ -25,3 +25,5 @@
 /music-style-studio https://stylestudio.btribble.com/ 301
 /Hybridizer/* /hybridizer/:splat 301
 /Hybridizer /hybridizer/ 301
+/spiral/* https://spiral.btribble.com/:splat 301
+/spiral https://spiral.btribble.com/ 301
