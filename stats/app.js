@@ -79,6 +79,7 @@
     "/mac-signing-guide": { name: "Mac Signing Guide", url: "https://macsigning.btribble.com/" },
     "/music-style-studio": { name: "Music Style Studio", url: "https://stylestudio.btribble.com/" },
     "/sprig": { name: "Sprig", url: "https://lab.btribble.com/sprig/" },
+    "/spiral": { name: "Spiral", url: "https://spiral.btribble.com/" },
     "/design": { name: "Design", url: "https://www.billtribble.com/design.html" }
   };
 
