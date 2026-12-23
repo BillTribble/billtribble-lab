@@ -80,6 +80,20 @@
     "/music-style-studio": { name: "Music Style Studio", url: "https://stylestudio.btribble.com/" },
     "/sprig": { name: "Sprig", url: "https://lab.btribble.com/sprig/" },
     "/spiral": { name: "Spiral", url: "https://spiral.btribble.com/" },
+    "/blog": {
+      name: "Blog",
+      url: "https://billtribble.com/blog",
+      siteCode: "billtribble-com",
+      siteDomain: "billtribble.com",
+      paths: [
+        "/blog",
+        "/blog.html",
+        "/posts/huge-range-zero-instincts",
+        "/posts/huge-range-zero-instincts.html",
+        "/posts/how-to-get-started-with-ux",
+        "/posts/how-to-get-started-with-ux.html"
+      ]
+    },
     "/design": { name: "Design", url: "https://www.billtribble.com/design.html" }
   };
 
@@ -117,12 +131,27 @@
       });
   }
 
+  function matchesAppScopePath(prefix, rawPath, pageSiteDomain) {
+    var entry = PROJECT_DIRECTORY[prefix];
+    if (entry && entry.siteDomain && pageSiteDomain && String(pageSiteDomain).toLowerCase() !== entry.siteDomain) {
+      return false;
+    }
+    var np = normalizePath(rawPath).toLowerCase();
+    if (entry && Array.isArray(entry.paths)) {
+      for (var i = 0; i < entry.paths.length; i++) {
+        var target = entry.paths[i].toLowerCase();
+        if (np === target || np.indexOf(target + "/") === 0) return true;
+      }
+      return false;
+    }
+    return np === prefix || np.indexOf(prefix + "/") === 0;
+  }
+
   function filterMergedForApp(merged, siteKey) {
     if (!merged || !isAppScope(siteKey)) return merged;
     var prefix = getAppScopePrefix(siteKey).toLowerCase();
     var matchedPages = (merged.pages || []).filter(function (p) {
-      var np = normalizePath(p && p.pathDisplay).toLowerCase();
-      return np === prefix || np.indexOf(prefix + "/") === 0;
+      return matchesAppScopePath(prefix, p && p.pathDisplay, p && p.domain);
     });
     var dayMap = {};
     (merged.days || []).forEach(function (d) {
@@ -925,7 +954,9 @@
       });
     }
     if (isAppScope(siteKey)) {
-      return session.sites.filter(function (s) { return s.code === "billtribble"; });
+      var prefix = getAppScopePrefix(siteKey).toLowerCase();
+      var targetCode = (PROJECT_DIRECTORY[prefix] && PROJECT_DIRECTORY[prefix].siteCode) || "billtribble";
+      return session.sites.filter(function (s) { return s.code === targetCode; });
     }
     return session.sites.filter(function (s) { return s.code === siteKey; });
   }
@@ -1044,7 +1075,7 @@
   function resolvePageMeta(hit, siteObj) {
     var cleanPath = normalizePath(hit.path);
     var lower = cleanPath.toLowerCase();
-    if ((siteObj.code === "billtribble" || (siteObj.code === "billtribble-com" && lower === "/music-map")) && PROJECT_DIRECTORY[lower]) {
+    if ((siteObj.code === "billtribble" || (siteObj.code === "billtribble-com" && (lower === "/music-map" || lower === "/blog"))) && PROJECT_DIRECTORY[lower]) {
       return {
         name: PROJECT_DIRECTORY[lower].name,
         url: PROJECT_DIRECTORY[lower].url,
@@ -5419,8 +5450,7 @@
       var appPrefix = getAppScopePrefix(state.site).toLowerCase();
       filteredPages = rawPages.filter(function (p) {
         if (!p) return false;
-        var pp = normalizePath(p.page_path).toLowerCase();
-        return pp === appPrefix || pp.indexOf(appPrefix + "/") === 0;
+        return matchesAppScopePath(appPrefix, p.page_path, p.site);
       });
       var aggVisits = 0;
       var aggBeacon = 0;
