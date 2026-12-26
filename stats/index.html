@@ -566,20 +566,25 @@
           </div>
         </article>
 
-        <!-- Gigs & Events — Mailing List (Cloudflare D1 + Owner-Gated PII) -->
+        <!-- Mailing List — Apps & Gigs (Cloudflare D1 + Owner-Gated PII) -->
         <article class="card" id="gigs-list-card" aria-labelledby="gigs-list-heading">
           <div class="card-header sangha-waitlist-header">
             <div class="card-title-group hotlist-title-wrap">
-              <h2 class="card-title" id="gigs-list-heading">Gigs &amp; Events — Mailing list</h2>
+              <h2 class="card-title" id="gigs-list-heading">Mailing list — Apps &amp; gigs</h2>
               <span class="header-count" id="gigs-list-summary"></span>
-              <a href="https://billtribble.com/#upcomingGigs" target="_blank" rel="noopener noreferrer" class="inline-ext-link" id="gigs-open-link">
+              <a href="https://billtribble.com/#mailing-list" target="_blank" rel="noopener noreferrer" class="inline-ext-link" id="gigs-open-link">
                 <span>Open billtribble.com</span>
                 <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
               </a>
             </div>
             <div class="sangha-waitlist-controls">
-              <nav class="m3-pill-tabs m3-connected-tabs" role="tablist" aria-label="Gigs mailing list scope">
-                <button type="button" class="m3-pill-tab active" role="tab" aria-selected="true" data-gigs-scope="all">All subscribers</button>
+              <nav class="m3-pill-tabs m3-connected-tabs" role="tablist" aria-label="Mailing list topic filter">
+                <button type="button" class="m3-pill-tab active" role="tab" aria-selected="true" data-gigs-topic="all">All</button>
+                <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-gigs-topic="apps">Musical apps</button>
+                <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-gigs-topic="gigs">Gigs</button>
+              </nav>
+              <nav class="m3-pill-tabs m3-connected-tabs" role="tablist" aria-label="Mailing list scope">
+                <button type="button" class="m3-pill-tab active" role="tab" aria-selected="true" data-gigs-scope="all">All time</button>
                 <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-gigs-scope="window" id="gigs-scope-window-btn">7d</button>
               </nav>
               <div class="sangha-waitlist-actions">
@@ -719,6 +724,6 @@
 
   <div class="runtime-error-toast" id="runtime-error-toast" role="status" hidden></div>
 
-  <script src="./app.js?v=20261226a"></script>
+  <script src="./app.js?v=20261226b"></script>
 </body>
 </html>

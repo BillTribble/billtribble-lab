@@ -225,6 +225,7 @@
     geScope: "all",
     lastGeWaitlist: null,
     gigsScope: "all",
+    gigsTopic: "all",
     lastGigsList: null,
     dwellScope: "window",
     lastDwell: null
@@ -2757,6 +2758,11 @@
     }
     document.querySelectorAll("[data-gigs-scope]").forEach(function (btn) {
       var active = btn.getAttribute("data-gigs-scope") === state.gigsScope;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-gigs-topic]").forEach(function (btn) {
+      var active = btn.getAttribute("data-gigs-topic") === state.gigsTopic;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
@@ -5298,16 +5304,36 @@
     }, 1000);
   }
 
+  function getSignupTopicsList(item) {
+    if (item && Array.isArray(item.topics_list) && item.topics_list.length) {
+      return item.topics_list;
+    }
+    var raw = String((item && item.topics) || "gigs");
+    return raw.split(",").map(function (t) { return t.trim().toLowerCase(); }).filter(Boolean);
+  }
+
+  function formatSignupTopics(item) {
+    var list = getSignupTopicsList(item);
+    return list.map(function (t) {
+      if (t === "apps") return "Musical apps";
+      if (t === "gigs") return "Gigs";
+      return t;
+    }).join(" & ") || "Gigs";
+  }
+
   function getFilteredGigsSignups(payload) {
     if (!payload || !payload.authenticated || !Array.isArray(payload.signups)) {
       return [];
     }
-    if (state.gigsScope === "window") {
-      return payload.signups.filter(function (s) {
-        return Boolean(s && s.in_window);
-      });
-    }
-    return payload.signups;
+    return payload.signups.filter(function (s) {
+      if (!s) return false;
+      if (state.gigsScope === "window" && !s.in_window) return false;
+      if (state.gigsTopic === "apps" || state.gigsTopic === "gigs") {
+        var topics = getSignupTopicsList(s);
+        if (topics.indexOf(state.gigsTopic) === -1) return false;
+      }
+      return true;
+    });
   }
 
   function clearGigsListDom() {
@@ -5445,7 +5471,7 @@
 
       var detail = document.createElement("div");
       detail.className = "sangha-sub-detail";
-      var detailParts = [];
+      var detailParts = [formatSignupTopics(item)];
       if (item && item.name) {
         detailParts.push(item.handle ? (item.name + " (" + item.handle + ")") : String(item.name));
       } else if (item && item.handle) {
@@ -5454,7 +5480,7 @@
       if (item && item.source) detailParts.push(String(item.source));
       if (item && item.note) detailParts.push(String(item.note));
       if (item && item.created_at) detailParts.push(formatHotlistEventTime(item.created_at));
-      detail.textContent = detailParts.join(" · ") || "Gigs & Events";
+      detail.textContent = detailParts.join(" · ") || "Mailing list";
 
       meta.appendChild(emailLink);
       meta.appendChild(detail);
@@ -5613,11 +5639,12 @@
     var rows = getFilteredGigsSignups(state.lastGigsList);
     if (rows.length === 0) return;
 
-    var lines = ["email,name,handle,source,note,created_at"];
+    var lines = ["email,topics,name,handle,source,note,created_at"];
     rows.forEach(function (r) {
       lines.push(
         [
           escapeCsvCell(r.email || ""),
+          escapeCsvCell(getSignupTopicsList(r).join("|")),
           escapeCsvCell(r.name || ""),
           escapeCsvCell(r.handle || ""),
           escapeCsvCell(r.source || ""),
@@ -5632,7 +5659,8 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
-    a.download = "gigs-events-mailing-list-" + formatLocalYmd(new Date()) + ".csv";
+    var topicSuffix = state.gigsTopic === "all" ? "" : ("-" + state.gigsTopic);
+    a.download = "mailing-list" + topicSuffix + "-" + formatLocalYmd(new Date()) + ".csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -7310,7 +7338,19 @@
       });
     }
 
-    // Gigs & Events Mailing List scope tabs + Copy BCC emails + Export CSV
+    // Mailing List topic + scope tabs + Copy BCC emails + Export CSV
+    document.querySelectorAll("[data-gigs-topic]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var tp = tab.getAttribute("data-gigs-topic");
+        if (!tp || tp === state.gigsTopic) return;
+        state.gigsTopic = tp;
+        syncGigsScopeButtons();
+        if (state.lastGigsList) {
+          renderGigsList(state.lastGigsList);
+        }
+      });
+    });
+
     document.querySelectorAll("[data-gigs-scope]").forEach(function (tab) {
       tab.addEventListener("click", function () {
         var sc = tab.getAttribute("data-gigs-scope");
