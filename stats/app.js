@@ -224,6 +224,8 @@
     lastSanghaWaitlist: null,
     geScope: "all",
     lastGeWaitlist: null,
+    gigsScope: "all",
+    lastGigsList: null,
     dwellScope: "window",
     lastDwell: null
   };
@@ -243,6 +245,7 @@
     hotlist: Object.create(null),
     waitlist: Object.create(null),
     geWaitlist: Object.create(null),
+    gigsList: Object.create(null),
     dwell: Object.create(null)
   };
   var inFlightFetches = {
@@ -251,6 +254,7 @@
     hotlist: Object.create(null),
     waitlist: Object.create(null),
     geWaitlist: Object.create(null),
+    gigsList: Object.create(null),
     dwell: Object.create(null),
     snapshot: null
   };
@@ -269,12 +273,14 @@
     viewCache.hotlist = Object.create(null);
     viewCache.waitlist = Object.create(null);
     viewCache.geWaitlist = Object.create(null);
+    viewCache.gigsList = Object.create(null);
     viewCache.dwell = Object.create(null);
     inFlightFetches.gcMerged = Object.create(null);
     inFlightFetches.popular = Object.create(null);
     inFlightFetches.hotlist = Object.create(null);
     inFlightFetches.waitlist = Object.create(null);
     inFlightFetches.geWaitlist = Object.create(null);
+    inFlightFetches.gigsList = Object.create(null);
     inFlightFetches.dwell = Object.create(null);
     inFlightFetches.snapshot = null;
     if (clearSessionStorage) {
@@ -2560,6 +2566,12 @@
         ? "My Groove Explorer waitlist tests"
         : "Groove Explorer — Max for Live waitlist";
     }
+    var gigsHeading = document.getElementById("gigs-list-heading");
+    if (gigsHeading) {
+      gigsHeading.textContent = isOwnerMode
+        ? "My Gigs & Events tests"
+        : "Gigs & Events — Mailing list";
+    }
 
     var dwellHeading = document.getElementById("dwell-card-heading");
     if (dwellHeading) {
@@ -2635,6 +2647,7 @@
     var nextShowsMusicMap = nextAud === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "billtribble-com" || state.site === "app:/music-map";
     var nextShowsSangha = nextAud === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/sangha-looper";
     var nextShowsGe = nextAud === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/groove-explorer";
+    var nextShowsGigs = nextAud === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "billtribble-com";
     var candidates = [document.getElementById("dwell-buckets-card")];
     if (nextShowsMusicMap) {
       candidates.push(popCard);
@@ -2645,6 +2658,9 @@
     }
     if (nextShowsGe) {
       candidates.push(document.getElementById("ge-waitlist-card"));
+    }
+    if (nextShowsGigs) {
+      candidates.push(document.getElementById("gigs-list-card"));
     }
 
     for (var i = 0; i < candidates.length; i++) {
@@ -2714,6 +2730,10 @@
     return show;
   }
 
+  function shouldShowGigsList() {
+    return state.audience === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "billtribble-com";
+  }
+
   function syncSanghaWaitlistVisibility() {
     var showSangha = state.audience === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/sangha-looper";
     var card = document.getElementById("sangha-waitlist-card");
@@ -2721,9 +2741,25 @@
     var showGe = state.audience === "owner" || state.site === "all" || state.site === "billtribble" || state.site === "app:/groove-explorer";
     var geCard = document.getElementById("ge-waitlist-card");
     if (geCard) geCard.hidden = !showGe;
+    var showGigs = shouldShowGigsList();
+    var gigsCard = document.getElementById("gigs-list-card");
+    if (gigsCard) gigsCard.hidden = !showGigs;
     syncSanghaScopeButtons();
     syncGeScopeButtons();
+    syncGigsScopeButtons();
     return showSangha;
+  }
+
+  function syncGigsScopeButtons() {
+    var winBtn = document.getElementById("gigs-scope-window-btn");
+    if (winBtn) {
+      winBtn.textContent = state.range === "today" ? "Today" : state.range;
+    }
+    document.querySelectorAll("[data-gigs-scope]").forEach(function (btn) {
+      var active = btn.getAttribute("data-gigs-scope") === state.gigsScope;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
   }
 
   function syncGeScopeButtons() {
@@ -5262,6 +5298,349 @@
     }, 1000);
   }
 
+  function getFilteredGigsSignups(payload) {
+    if (!payload || !payload.authenticated || !Array.isArray(payload.signups)) {
+      return [];
+    }
+    if (state.gigsScope === "window") {
+      return payload.signups.filter(function (s) {
+        return Boolean(s && s.in_window);
+      });
+    }
+    return payload.signups;
+  }
+
+  function clearGigsListDom() {
+    var totalEl = document.getElementById("gigs-kpi-total");
+    var winEl = document.getElementById("gigs-kpi-window");
+    var sumEl = document.getElementById("gigs-list-summary");
+    var countEl = document.getElementById("gigs-subscribers-count");
+    var listEl = document.getElementById("gigs-subscribers-list");
+    var copyBtn = document.getElementById("gigs-copy-bcc-btn");
+    var csvBtn = document.getElementById("gigs-export-csv-btn");
+    if (totalEl) totalEl.textContent = "0";
+    if (winEl) winEl.textContent = "0";
+    if (sumEl) sumEl.textContent = "";
+    if (countEl) countEl.textContent = "";
+    if (listEl) {
+      while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+    }
+    if (copyBtn) copyBtn.disabled = true;
+    if (csvBtn) csvBtn.disabled = true;
+  }
+
+  function setGigsListLoading() {
+    var listEl = document.getElementById("gigs-subscribers-list");
+    if (!listEl) return;
+    while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+    var p = document.createElement("p");
+    p.className = "empty-hint";
+    p.textContent = "Loading mailing list…";
+    listEl.appendChild(p);
+  }
+
+  function renderGigsList(payload) {
+    state.lastGigsList = payload;
+    syncGigsScopeButtons();
+
+    var winInfo = computeRangeWindow(state.range);
+    var total = Math.max(0, Number((payload && payload.total) || 0));
+    var winCount = Math.max(0, Number((payload && payload.window_count) || 0));
+    var isWindowScope = state.gigsScope === "window";
+
+    var totalLabelEl = document.getElementById("gigs-kpi-total-label");
+    var totalEl = document.getElementById("gigs-kpi-total");
+    var winLabelEl = document.getElementById("gigs-kpi-window-label");
+    var winEl = document.getElementById("gigs-kpi-window");
+    var sumEl = document.getElementById("gigs-list-summary");
+    var subHeadingEl = document.getElementById("gigs-subscribers-heading");
+    var subCountEl = document.getElementById("gigs-subscribers-count");
+    var subListEl = document.getElementById("gigs-subscribers-list");
+    var copyBtn = document.getElementById("gigs-copy-bcc-btn");
+    var csvBtn = document.getElementById("gigs-export-csv-btn");
+
+    if (totalLabelEl) {
+      totalLabelEl.textContent = state.audience === "owner" ? "Owner tests" : "Total subscribers";
+    }
+    if (totalEl) totalEl.textContent = total.toLocaleString();
+    if (winLabelEl) winLabelEl.textContent = winInfo.label;
+    if (winEl) winEl.textContent = winCount.toLocaleString();
+    if (sumEl) {
+      sumEl.textContent =
+        total.toLocaleString() +
+        (total === 1 ? " subscriber" : " subscribers") +
+        " · +" +
+        winCount.toLocaleString() +
+        " in " +
+        winInfo.label.toLowerCase();
+    }
+
+    var activeSignups = getFilteredGigsSignups(payload);
+    var isAuthed = Boolean(payload && payload.authenticated && session);
+
+    if (subHeadingEl) {
+      subHeadingEl.textContent = isWindowScope
+        ? ("Subscribers (" + winInfo.label.toLowerCase() + ")")
+        : "Subscribers (all time)";
+    }
+    if (subCountEl) {
+      subCountEl.textContent = isAuthed
+        ? (activeSignups.length.toLocaleString() + (activeSignups.length === 1 ? " email" : " emails"))
+        : "Owner sign-in required";
+    }
+
+    if (copyBtn) copyBtn.disabled = !isAuthed || activeSignups.length === 0;
+    if (csvBtn) csvBtn.disabled = !isAuthed || activeSignups.length === 0;
+
+    if (!subListEl) return;
+    while (subListEl.firstChild) subListEl.removeChild(subListEl.firstChild);
+
+    if (!isAuthed) {
+      var lockHint = document.createElement("p");
+      lockHint.className = "empty-hint";
+      lockHint.textContent = "Sign in as Owner to view subscriber emails and export the mailing list.";
+      subListEl.appendChild(lockHint);
+      return;
+    }
+
+    if (activeSignups.length === 0) {
+      var emptyP = document.createElement("p");
+      emptyP.className = "empty-hint";
+      emptyP.textContent = state.audience === "owner"
+        ? "No owner test entries in this view."
+        : (isWindowScope
+            ? "No new gigs subscribers in " + winInfo.label.toLowerCase() + "."
+            : "No gigs subscribers yet.");
+      subListEl.appendChild(emptyP);
+      return;
+    }
+
+    activeSignups.forEach(function (item) {
+      var row = document.createElement("div");
+      row.className = "sangha-subscriber-row";
+
+      var left = document.createElement("div");
+      left.className = "sangha-sub-left";
+
+      var iconWrap = document.createElement("span");
+      iconWrap.className = "sangha-sub-icon";
+      var iconSpan = document.createElement("span");
+      iconSpan.className = "material-symbols-outlined";
+      iconSpan.setAttribute("aria-hidden", "true");
+      iconSpan.textContent = "event";
+      iconWrap.appendChild(iconSpan);
+
+      var meta = document.createElement("div");
+      meta.className = "sangha-sub-meta";
+
+      var emailStr = String((item && item.email) || "").trim();
+      var emailLink = document.createElement("a");
+      emailLink.className = "sangha-sub-email";
+      emailLink.href =
+        "mailto:" +
+        encodeURIComponent(emailStr) +
+        "?subject=" +
+        encodeURIComponent("Upcoming gigs — Bill Tribble");
+      emailLink.textContent = emailStr;
+
+      var detail = document.createElement("div");
+      detail.className = "sangha-sub-detail";
+      var detailParts = [];
+      if (item && item.name) {
+        detailParts.push(item.handle ? (item.name + " (" + item.handle + ")") : String(item.name));
+      } else if (item && item.handle) {
+        detailParts.push(String(item.handle));
+      }
+      if (item && item.source) detailParts.push(String(item.source));
+      if (item && item.note) detailParts.push(String(item.note));
+      if (item && item.created_at) detailParts.push(formatHotlistEventTime(item.created_at));
+      detail.textContent = detailParts.join(" · ") || "Gigs & Events";
+
+      meta.appendChild(emailLink);
+      meta.appendChild(detail);
+      left.appendChild(iconWrap);
+      left.appendChild(meta);
+      row.appendChild(left);
+      subListEl.appendChild(row);
+    });
+  }
+
+  function fetchGigsListDataset(reqAudience, reqRange, forceRefresh) {
+    if (!session) return Promise.resolve(null);
+    var cacheKey = reqAudience + ":" + reqRange;
+    if (!forceRefresh && viewCache.gigsList[cacheKey]) {
+      return Promise.resolve(viewCache.gigsList[cacheKey].data);
+    }
+    if (!forceRefresh && inFlightFetches.gigsList[cacheKey]) {
+      return inFlightFetches.gigsList[cacheKey];
+    }
+    var reqEpoch = cacheEpoch;
+    var apiBase = getMusicMapApiBase();
+    var p = (async function () {
+      try {
+        var bearer = await deriveOwnerWaitlistBearer();
+        var headers = {};
+        if (bearer) headers.Authorization = "Bearer " + bearer;
+        var freshParam = forceRefresh ? "&fresh=1" : "";
+        var resp = await fetch(
+          apiBase +
+            "/api/gigs-list?range=" +
+            encodeURIComponent(reqRange) +
+            "&audience=" +
+            encodeURIComponent(reqAudience) +
+            freshParam,
+          {
+            method: "GET",
+            mode: "cors",
+            credentials: "omit",
+            cache: forceRefresh ? "no-store" : "default",
+            headers: headers
+          }
+        );
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        var json = await resp.json();
+        if (json && json.ok) {
+          if (reqEpoch === cacheEpoch) {
+            viewCache.gigsList[cacheKey] = { data: json, fetchedAt: new Date() };
+          }
+          return json;
+        }
+        throw new Error("Invalid Gigs list payload");
+      } catch (_) {
+        var emptyList = {
+          ok: true,
+          authenticated: false,
+          audience: reqAudience,
+          range: reqRange,
+          total: 0,
+          window_count: 0,
+          signups: []
+        };
+        if (reqEpoch === cacheEpoch) {
+          viewCache.gigsList[cacheKey] = { data: emptyList, fetchedAt: new Date() };
+        }
+        return emptyList;
+      }
+    })();
+
+    if (!forceRefresh) {
+      inFlightFetches.gigsList[cacheKey] = p;
+    }
+    p.finally(function () {
+      if (inFlightFetches.gigsList[cacheKey] === p) {
+        delete inFlightFetches.gigsList[cacheKey];
+      }
+    });
+    return p;
+  }
+
+  function loadGigsList(expectedSeq, forceRefresh) {
+    syncSanghaWaitlistVisibility();
+    if (!shouldShowGigsList()) return Promise.resolve();
+    if (!session) {
+      clearGigsListDom();
+      return Promise.resolve();
+    }
+    var reqAudience = state.audience;
+    var reqRange = state.range;
+    var cacheKey = reqAudience + ":" + reqRange;
+    if (!forceRefresh && viewCache.gigsList[cacheKey]) {
+      renderGigsList(viewCache.gigsList[cacheKey].data);
+      return Promise.resolve();
+    }
+    setGigsListLoading();
+    return fetchGigsListDataset(reqAudience, reqRange, forceRefresh).then(function (data) {
+      if (!data || expectedSeq !== state.loadSeq || reqAudience !== state.audience || reqRange !== state.range) {
+        return;
+      }
+      renderGigsList(data);
+    });
+  }
+
+  async function copyGigsBccEmails() {
+    if (!session || !state.lastGigsList || !state.lastGigsList.authenticated) return;
+    var rows = getFilteredGigsSignups(state.lastGigsList);
+    var seen = Object.create(null);
+    var emails = [];
+    rows.forEach(function (r) {
+      var e = String((r && r.email) || "").trim();
+      if (!e) return;
+      var k = e.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = true;
+      emails.push(e);
+    });
+    if (emails.length === 0) return;
+
+    var text = emails.join(", ");
+    var copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (_) {}
+    }
+
+    var btn = document.getElementById("gigs-copy-bcc-btn");
+    var icon = document.getElementById("gigs-copy-bcc-icon");
+    var lbl = document.getElementById("gigs-copy-bcc-label");
+    if (copied && btn && icon && lbl) {
+      icon.textContent = "check";
+      lbl.textContent = "Copied " + emails.length + (emails.length === 1 ? " email" : " emails");
+      clearTimeout(btn._resetTimer);
+      btn._resetTimer = setTimeout(function () {
+        icon.textContent = "content_copy";
+        lbl.textContent = "Copy BCC emails";
+      }, 2200);
+    }
+  }
+
+  function exportGigsCsv() {
+    if (!session || !state.lastGigsList || !state.lastGigsList.authenticated) return;
+    var rows = getFilteredGigsSignups(state.lastGigsList);
+    if (rows.length === 0) return;
+
+    var lines = ["email,name,handle,source,note,created_at"];
+    rows.forEach(function (r) {
+      lines.push(
+        [
+          escapeCsvCell(r.email || ""),
+          escapeCsvCell(r.name || ""),
+          escapeCsvCell(r.handle || ""),
+          escapeCsvCell(r.source || ""),
+          escapeCsvCell(r.note || ""),
+          escapeCsvCell(r.created_at || "")
+        ].join(",")
+      );
+    });
+
+    var csvText = lines.join("\r\n") + "\r\n";
+    var blob = new Blob([csvText], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "gigs-events-mailing-list-" + formatLocalYmd(new Date()) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1000);
+  }
+
   // --------------------------------------------------------------------------
   // Zone C Page Detail Drawer & Account Popover (3-Way Dismissal)
   // --------------------------------------------------------------------------
@@ -5846,8 +6225,9 @@
       var ownerPop = viewCache.popular["owner:" + popRange];
       var ownerWl = viewCache.waitlist["owner:" + range];
       var ownerGeWl = viewCache.geWaitlist["owner:" + range];
+      var ownerGigs = viewCache.gigsList["owner:" + range];
       var ownerDwell = viewCache.dwell["owner:" + dwellRange];
-      if (!ownerHot || !ownerPop || !ownerWl || !ownerGeWl || !ownerDwell || !catalogGeometryCache) {
+      if (!ownerHot || !ownerPop || !ownerWl || !ownerGeWl || !ownerGigs || !ownerDwell || !catalogGeometryCache) {
         return false;
       }
       state.loading = false;
@@ -5861,6 +6241,7 @@
       paintPopularityCanvas();
       renderSanghaWaitlist(ownerWl.data);
       renderGeWaitlist(ownerGeWl.data);
+      renderGigsList(ownerGigs.data);
 
       var syncLabelOwner = document.getElementById("sync-status-label");
       if (syncLabelOwner) {
@@ -5875,10 +6256,12 @@
 
     var needMusicMap = site !== "awake-in";
     var needSangha = site === "all" || site === "billtribble";
+    var needGigs = site === "all" || site === "billtribble" || site === "billtribble-com";
     var visHot = needMusicMap ? viewCache.hotlist["visitors:" + range] : null;
     var visPop = needMusicMap ? viewCache.popular["visitors:" + popRange] : null;
     var visWl = needSangha ? viewCache.waitlist["visitors:" + range] : null;
     var visGeWl = needSangha ? viewCache.geWaitlist["visitors:" + range] : null;
+    var visGigs = needGigs ? viewCache.gigsList["visitors:" + range] : null;
     var visDwell = viewCache.dwell["visitors:" + dwellRange];
 
     if (!visDwell) {
@@ -5888,6 +6271,9 @@
       return false;
     }
     if (needSangha && (!visWl || !visGeWl)) {
+      return false;
+    }
+    if (needGigs && !visGigs) {
       return false;
     }
 
@@ -5906,6 +6292,9 @@
     if (needSangha) {
       renderSanghaWaitlist(visWl.data);
       renderGeWaitlist(visGeWl.data);
+    }
+    if (needGigs) {
+      renderGigsList(visGigs.data);
     }
     return true;
   }
@@ -5983,7 +6372,8 @@
           loadDwellBuckets(seq, Boolean(forceRefresh)),
           loadMusicMapHotlist(seq, Boolean(forceRefresh)),
           loadSanghaWaitlist(seq, Boolean(forceRefresh)),
-          loadGeWaitlist(seq, Boolean(forceRefresh))
+          loadGeWaitlist(seq, Boolean(forceRefresh)),
+          loadGigsList(seq, Boolean(forceRefresh))
         ]);
         if (seq === state.loadSeq && session) {
           var syncLabelOwner = document.getElementById("sync-status-label");
@@ -6016,7 +6406,8 @@
     var mmPromise = loadMusicMapHotlist(seq, Boolean(forceRefresh));
     var wlPromise = loadSanghaWaitlist(seq, Boolean(forceRefresh));
     var geWlPromise = loadGeWaitlist(seq, Boolean(forceRefresh));
-    Promise.allSettled([dwellPromise, mmPromise, wlPromise, geWlPromise]).then(function () {
+    var gigsPromise = loadGigsList(seq, Boolean(forceRefresh));
+    Promise.allSettled([dwellPromise, mmPromise, wlPromise, geWlPromise, gigsPromise]).then(function () {
       if (seq === state.loadSeq && session) {
         scheduleWarmPrefetch();
       }
@@ -6038,7 +6429,7 @@
           renderDashboard(gcMerged, { breakdownsPending: false, rangeKey: reqRange, siteKey: reqSite });
         }
       }
-      await Promise.allSettled([dwellPromise, mmPromise, wlPromise, geWlPromise]);
+      await Promise.allSettled([dwellPromise, mmPromise, wlPromise, geWlPromise, gigsPromise]);
       if (seq === state.loadSeq && session) {
         scheduleWarmPrefetch();
       }
@@ -6089,9 +6480,11 @@
           if (migWl) {
             viewCache.waitlist = Object.create(null);
             viewCache.geWaitlist = Object.create(null);
+            viewCache.gigsList = Object.create(null);
             Promise.all([
               loadSanghaWaitlist(state.loadSeq, true),
-              loadGeWaitlist(state.loadSeq, true)
+              loadGeWaitlist(state.loadSeq, true),
+              loadGigsList(state.loadSeq, true)
             ]).then(function () {
               scheduleWarmPrefetch();
             });
@@ -6133,6 +6526,7 @@
     state.lastPopular = null;
     state.lastSanghaWaitlist = null;
     state.lastGeWaitlist = null;
+    state.lastGigsList = null;
     state.lastDwell = null;
     state.popmapHoverId = null;
     state.popmapPinnedId = null;
@@ -6143,6 +6537,8 @@
     syncPopmapZoomControlsUI();
     state.loadSeq++;
     clearSanghaWaitlistDom();
+    clearGeWaitlistDom();
+    clearGigsListDom();
     clearGeWaitlistDom();
     clearDwellDom();
     try {
@@ -6349,13 +6745,15 @@
           viewCache.popular = Object.create(null);
           viewCache.waitlist = Object.create(null);
           viewCache.geWaitlist = Object.create(null);
+          viewCache.gigsList = Object.create(null);
           viewCache.dwell = Object.create(null);
           var seq = ++state.loadSeq;
           Promise.all([
             loadDwellBuckets(seq, true),
             loadMusicMapHotlist(seq, true),
             loadSanghaWaitlist(seq, true),
-            loadGeWaitlist(seq, true)
+            loadGeWaitlist(seq, true),
+            loadGigsList(seq, true)
           ]).then(function () {
             if (seq === state.loadSeq) scheduleWarmPrefetch();
           });
@@ -6909,6 +7307,33 @@
     if (geExportCsvBtn) {
       geExportCsvBtn.addEventListener("click", function () {
         exportGeCsv();
+      });
+    }
+
+    // Gigs & Events Mailing List scope tabs + Copy BCC emails + Export CSV
+    document.querySelectorAll("[data-gigs-scope]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var sc = tab.getAttribute("data-gigs-scope");
+        if (!sc || sc === state.gigsScope) return;
+        state.gigsScope = sc;
+        syncGigsScopeButtons();
+        if (state.lastGigsList) {
+          renderGigsList(state.lastGigsList);
+        }
+      });
+    });
+
+    var gigsCopyBccBtn = document.getElementById("gigs-copy-bcc-btn");
+    if (gigsCopyBccBtn) {
+      gigsCopyBccBtn.addEventListener("click", function () {
+        copyGigsBccEmails();
+      });
+    }
+
+    var gigsExportCsvBtn = document.getElementById("gigs-export-csv-btn");
+    if (gigsExportCsvBtn) {
+      gigsExportCsvBtn.addEventListener("click", function () {
+        exportGigsCsv();
       });
     }
 

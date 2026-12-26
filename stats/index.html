@@ -566,6 +566,59 @@
           </div>
         </article>
 
+        <!-- Gigs & Events — Mailing List (Cloudflare D1 + Owner-Gated PII) -->
+        <article class="card" id="gigs-list-card" aria-labelledby="gigs-list-heading">
+          <div class="card-header sangha-waitlist-header">
+            <div class="card-title-group hotlist-title-wrap">
+              <h2 class="card-title" id="gigs-list-heading">Gigs &amp; Events — Mailing list</h2>
+              <span class="header-count" id="gigs-list-summary"></span>
+              <a href="https://billtribble.com/#upcomingGigs" target="_blank" rel="noopener noreferrer" class="inline-ext-link" id="gigs-open-link">
+                <span>Open billtribble.com</span>
+                <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              </a>
+            </div>
+            <div class="sangha-waitlist-controls">
+              <nav class="m3-pill-tabs m3-connected-tabs" role="tablist" aria-label="Gigs mailing list scope">
+                <button type="button" class="m3-pill-tab active" role="tab" aria-selected="true" data-gigs-scope="all">All subscribers</button>
+                <button type="button" class="m3-pill-tab" role="tab" aria-selected="false" data-gigs-scope="window" id="gigs-scope-window-btn">7d</button>
+              </nav>
+              <div class="sangha-waitlist-actions">
+                <button type="button" class="btn btn-tonal btn-compact" id="gigs-copy-bcc-btn" disabled>
+                  <span class="material-symbols-outlined" aria-hidden="true" id="gigs-copy-bcc-icon">content_copy</span>
+                  <span id="gigs-copy-bcc-label">Copy BCC emails</span>
+                </button>
+                <button type="button" class="btn btn-outlined btn-compact" id="gigs-export-csv-btn" disabled>
+                  <span class="material-symbols-outlined" aria-hidden="true">download</span>
+                  <span>Export CSV</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sangha-waitlist-bento" id="gigs-list-body">
+            <div class="sangha-summary-well">
+              <div class="sangha-stat-pair">
+                <div class="sangha-stat-tile">
+                  <span class="kpi-label" id="gigs-kpi-total-label">Total subscribers</span>
+                  <div class="sangha-stat-num" id="gigs-kpi-total">0</div>
+                </div>
+                <div class="sangha-stat-tile">
+                  <span class="kpi-label" id="gigs-kpi-window-label">Last 7 days</span>
+                  <div class="sangha-stat-num" id="gigs-kpi-window">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sangha-subscribers-col">
+              <div class="hotlist-subhead">
+                <span class="kpi-label" id="gigs-subscribers-heading">Subscribers</span>
+                <span class="header-count" id="gigs-subscribers-count"></span>
+              </div>
+              <div class="sangha-subscribers-list" id="gigs-subscribers-list"></div>
+            </div>
+          </div>
+        </article>
+
         <!-- Per-Page / Per-Project Breakdown -->
         <article class="card" id="pages-card">
           <div class="card-header">
@@ -666,6 +719,6 @@
 
   <div class="runtime-error-toast" id="runtime-error-toast" role="status" hidden></div>
 
-  <script src="./app.js?v=20261223b"></script>
+  <script src="./app.js?v=20261226a"></script>
 </body>
 </html>
