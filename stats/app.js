@@ -5315,7 +5315,7 @@
   function formatSignupTopics(item) {
     var list = getSignupTopicsList(item);
     return list.map(function (t) {
-      if (t === "apps") return "Musical apps";
+      if (t === "apps") return "Music apps";
       if (t === "gigs") return "Gigs";
       return t;
     }).join(" & ") || "Gigs";
