@@ -88,6 +88,8 @@
       paths: [
         "/blog",
         "/blog.html",
+        "/posts/a-mirror-not-a-mind",
+        "/posts/a-mirror-not-a-mind.html",
         "/posts/huge-range-zero-instincts",
         "/posts/huge-range-zero-instincts.html",
         "/posts/how-to-get-started-with-ux",
@@ -5314,11 +5316,16 @@
 
   function formatSignupTopics(item) {
     var list = getSignupTopicsList(item);
-    return list.map(function (t) {
+    var labels = list.map(function (t) {
       if (t === "apps") return "Music apps";
       if (t === "gigs") return "Gigs";
+      if (t === "writing") return "Writing";
       return t;
-    }).join(" & ") || "Gigs";
+    });
+    if (!labels.length) return "Gigs";
+    if (labels.length === 1) return labels[0];
+    if (labels.length === 2) return labels[0] + " & " + labels[1];
+    return labels.slice(0, -1).join(", ") + " & " + labels[labels.length - 1];
   }
 
   function getFilteredGigsSignups(payload) {
@@ -5328,7 +5335,7 @@
     return payload.signups.filter(function (s) {
       if (!s) return false;
       if (state.gigsScope === "window" && !s.in_window) return false;
-      if (state.gigsTopic === "apps" || state.gigsTopic === "gigs") {
+      if (state.gigsTopic === "apps" || state.gigsTopic === "gigs" || state.gigsTopic === "writing") {
         var topics = getSignupTopicsList(s);
         if (topics.indexOf(state.gigsTopic) === -1) return false;
       }
