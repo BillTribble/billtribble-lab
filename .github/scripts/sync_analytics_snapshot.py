@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import hashlib
+import http.client
 import json
 import os
 import pathlib
@@ -123,11 +124,18 @@ class PacedGoatCounterClient:
                     time.sleep(wait_s)
                     continue
                 raise RuntimeError(f"GoatCounter HTTP {err.code} on {url}") from None
-            except urllib.error.URLError as err:
+            except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as err:
                 if attempt < 4:
-                    time.sleep(1.5 * (attempt + 1))
+                    wait_s = 1.5 * (attempt + 1)
+                    print(
+                        f"Warning: transient GoatCounter connection error ({type(err).__name__}: {err}) "
+                        f"(attempt {attempt + 1}/5); retrying in {wait_s:.1f}s...",
+                        file=sys.stderr,
+                    )
+                    time.sleep(wait_s)
                     continue
-                raise RuntimeError(f"GoatCounter network error on {url}: {err.reason}") from None
+                reason = getattr(err, "reason", err)
+                raise RuntimeError(f"GoatCounter network error on {url}: {reason}") from None
 
         raise RuntimeError(f"Exhausted retries fetching {url}")
 
